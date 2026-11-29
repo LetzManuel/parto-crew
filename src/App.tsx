@@ -9,8 +9,9 @@ import Touren from './screens/Touren';
 import Mitarbeiter from './screens/Mitarbeiter';
 import Terminal from './screens/Terminal';
 import Heute from './screens/Heute';
+import Einrichtung from './screens/Einrichtung';
 
-export type Route = 'uebersicht' | 'dienstplan' | 'zeiten' | 'touren' | 'mitarbeiter' | 'terminal' | 'app';
+export type Route = 'uebersicht' | 'dienstplan' | 'zeiten' | 'touren' | 'mitarbeiter' | 'terminal' | 'app' | 'einrichtung';
 
 interface NavItem {
   id: Route;
@@ -37,6 +38,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
       { id: 'app', label: 'Mitarbeiter-App', icon: 'phone', tag: 'Add-on' },
     ],
   },
+  { group: 'Verwaltung', items: [{ id: 'einrichtung', label: 'Einrichtung', icon: 'sparkle' }] },
 ];
 
 const ALL = NAV.flatMap((g) => g.items);
@@ -82,8 +84,7 @@ export default function App() {
               ))}
             </div>
           ))}
-          <div className="sb-group">
-            <span className="sb-group-label">Verwaltung</span>
+          <div className="sb-group sb-group-tail">
             {['Datenschutz', 'Schnittstellen', 'Einstellungen'].map((l) => (
               <button key={l} className="sb-disabled" onClick={() => toast(`„${l}“ ist nicht Teil dieses Prototyps`)}>
                 <Icon name={l === 'Datenschutz' ? 'shield' : l === 'Schnittstellen' ? 'plug' : 'gear'} size={17} />
@@ -130,6 +131,7 @@ export default function App() {
           {route === 'mitarbeiter' && <Mitarbeiter />}
           {route === 'terminal' && <Terminal />}
           {route === 'app' && <Heute />}
+          {route === 'einrichtung' && <Einrichtung />}
         </main>
       </div>
     </div>
