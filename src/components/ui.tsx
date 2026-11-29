@@ -6,7 +6,7 @@ export function Logo({ size = 28, light = false }: { size?: number; light?: bool
     <span className="logo" style={{ fontSize: size * 0.62 }}>
       <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
         <rect width="32" height="32" rx="8" fill={light ? '#fff' : 'var(--brand)'} />
-        <circle cx="11" cy="12" r="4" fill="var(--accent)" />
+        <circle cx="11" cy="12" r="4" fill="#7fb6c8" />
         <circle cx="21" cy="12" r="4" fill={light ? 'var(--brand)' : '#fff'} />
         <path
           d="M5 25c1-5 4-7 6-7s5 2 6 7M15 25c1-5 4-7 6-7s5 2 6 7"
@@ -55,6 +55,11 @@ const PATHS: Record<string, string> = {
   camera: 'M3 7h4l2-3h6l2 3h4v13H3zM12 17a4 4 0 100-8 4 4 0 000 8z',
   bell: 'M6 16V11a6 6 0 1112 0v5l2 2H4zM10 21h4',
   info: 'M12 21a9 9 0 110-18 9 9 0 010 18zm0-10v6m0-9v.5',
+  search: 'M11 18a7 7 0 110-14 7 7 0 010 14zm5-2l5 5',
+  plug: 'M9 2v6M15 2v6M6 8h12v4a6 6 0 01-12 0zM12 18v4',
+  gear: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12l2-1-1-3-2 .5-1.5-1.5.5-2-3-1-1 2h-2l-1-2-3 1 .5 2L6 7.5 4 7 3 10l2 1v2l-2 1 1 3 2-.5 1.5 1.5-.5 2 3 1 1-2h2l1 2 3-1-.5-2 1.5-1.5 2 .5 1-3-2-1z',
+  chevron: 'M9 6l6 6-6 6',
+  download: 'M12 3v12m-5-5l5 5 5-5M4 21h16',
 };
 
 export function Icon({ name, size = 20, stroke = 2 }: { name: keyof typeof PATHS | string; size?: number; stroke?: number }) {
@@ -108,6 +113,19 @@ export function Sheet({ title, onClose, children, wide }: { title: string; onClo
         </div>
         {children}
       </div>
+    </div>
+  );
+}
+
+export function PageHead({ eyebrow, title, sub, actions }: { eyebrow?: string; title: ReactNode; sub?: ReactNode; actions?: ReactNode }) {
+  return (
+    <div className="page-head">
+      <div>
+        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+        <h1>{title}</h1>
+        {sub && <div className="page-sub">{sub}</div>}
+      </div>
+      {actions && <div className="page-actions no-print">{actions}</div>}
     </div>
   );
 }

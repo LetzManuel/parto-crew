@@ -231,7 +231,7 @@ export function suggest(current: Plan): { plan: Plan; added: number } {
 
 function saturdayCount(plan: Plan, empId: string): number {
   // In a real system this would look back over several weeks.
-  const history: Record<string, number> = { kevin: 2, tobias: 1, jonas: 2, mehmet: 1 };
+  const history: Record<string, number> = { florian: 2, tobias: 1, jonas: 2, mehmet: 1 };
   return (history[empId] ?? 0) + saturdays(plan, empId);
 }
 

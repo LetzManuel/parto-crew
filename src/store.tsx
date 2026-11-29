@@ -55,6 +55,8 @@ interface DemoState {
   notices: Notice[];
   log: LogEntry[];
   leaveRequests: { emp: string; from: string; to: string; at: Date }[];
+  leaveDecisions: Record<number, 'genehmigt' | 'abgelehnt'>;
+  approved: Record<string, true>;
 }
 
 interface DemoApi extends DemoState {
@@ -68,18 +70,26 @@ interface DemoApi extends DemoState {
   readNotice: (id: string) => void;
   requestLeave: (empId: string, from: string, to: string) => void;
   addLog: (who: string, text: string) => void;
+  decideLeave: (index: number, decision: 'genehmigt' | 'abgelehnt') => void;
+  approve: (ids: string[]) => void;
   reset: () => void;
 }
 
 const Ctx = createContext<DemoApi | null>(null);
 
-/** Demo clock: Monday 30.11.2026, starting 06:52 and running in real time. */
-const DEMO_START = new Date(2026, 10, 30, 6, 52, 0);
+/** Demo clock: Monday 30.11.2026, starting 05:52 and running in real time. */
+const DEMO_START = new Date(2026, 10, 30, 5, 52, 0);
+const at = (h: number, m: number) => new Date(2026, 10, 30, h, m, 0);
 
 function initial(): DemoState {
   return {
     now: DEMO_START,
-    punches: {},
+    // A few early-shift colleagues have already arrived.
+    punches: {
+      florian: [{ type: 'kommen', at: at(5, 41), via: 'Terminal' }],
+      piotr: [{ type: 'kommen', at: at(5, 46), via: 'Terminal' }],
+      julia: [{ type: 'kommen', at: at(5, 49), via: 'App' }],
+    },
     stops: {},
     tasksDone: {},
     plan: { ...INITIAL_PLAN },
@@ -88,7 +98,9 @@ function initial(): DemoState {
     shortNotice: {},
     notices: [],
     log: [],
-    leaveRequests: [],
+    leaveRequests: [{ emp: 'florian', from: '2026-12-21', to: '2026-12-23', at: new Date(2026, 10, 27, 15, 12) }],
+    leaveDecisions: {},
+    approved: {},
   };
 }
 
@@ -157,6 +169,18 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         setState((s) => ({ ...s, notices: s.notices.map((n) => (n.id === id ? { ...n, read: true } : n)) })),
       requestLeave: (empId, from, to) =>
         setState((s) => ({ ...s, leaveRequests: [...s.leaveRequests, { emp: empId, from, to, at: s.now }] })),
+      decideLeave: (i, decision) =>
+        setState((s) => ({
+          ...s,
+          leaveDecisions: { ...s.leaveDecisions, [i]: decision },
+          log: [{ at: s.now, who: LEAD.name, text: `Urlaubsantrag ${decision}` }, ...s.log],
+        })),
+      approve: (ids) =>
+        setState((s) => ({
+          ...s,
+          approved: { ...s.approved, ...Object.fromEntries(ids.map((id) => [id, true as const])) },
+          log: [{ at: s.now, who: LEAD.name, text: `Arbeitszeiten freigegeben (${ids.length})` }, ...s.log],
+        })),
       reset: () => {
         setT0(Date.now());
         setState(initial());

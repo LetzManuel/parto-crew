@@ -15,11 +15,11 @@ export default function Heute() {
   return (
     <div className="page device-page">
       <div className="device-intro">
-        <p className="eyebrow">Mitarbeiter-App</p>
-        <h1>„Heute“: nur der eigene Tag</h1>
+        <p className="eyebrow">Geräte · Add-on</p>
+        <h1>Mitarbeiter-App „Heute“</h1>
         <p className="muted">
-          Für Mitarbeiter mit eigenem Gerät oder Firmenhandy. Keine Schulung nötig: nächster Dienst, nächster Stopp oder Auftrag und drei große
-          Knöpfe. Die App liest nichts außerhalb der App und funktioniert offline.
+          Optionale Ergänzung für Mitarbeiter mit Firmenhandy oder eigenem Gerät. Gesteuert wird alles in der Verwaltung; wer kein Handy nutzt,
+          arbeitet mit Terminal, Papier oder über die Vorgesetzte. Die App zeigt nur den eigenen Tag und liest nichts außerhalb der App.
         </p>
         <div className="persona-pick">
           <span className="muted small">Ansicht als</span>
@@ -544,7 +544,7 @@ function MeTab({ empId }: { empId: string }) {
         <span>
           <b>{e.name}</b>
           <small>
-            {e.job} · {e.quals.length ? 'Führerschein C1 bis 03/2029' : 'keine Qualifikationen hinterlegt'}
+            {e.job} · {e.quals.length ? 'Führerschein CE bis 03/2029' : 'keine Qualifikationen hinterlegt'}
           </small>
         </span>
       </div>
