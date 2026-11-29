@@ -33,14 +33,14 @@ export default function Dienstplan() {
   };
 
   return (
-    <div className="page roster-page">
-      <div className="roster-head">
+    <div className="page page-wide">
+      <div className="page-head">
         <div>
-          <p className="eyebrow">Einsatzplanung · Ansicht Teamleitung</p>
+          <p className="eyebrow">Betrieb · Einsatzplanung</p>
           <h1>
             Dienstplan KW {PLAN_WEEK} <span className="muted thin">· {fmtDate(dayDate(0))} bis {fmtDate(dayDate(6), { day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
           </h1>
-          <p className="muted small">
+          <p className="page-sub">
             {COMPANY.site} · Planerin {LEAD.name} ·{' '}
             {published ? (
               <Badge tone="ok">
@@ -51,15 +51,15 @@ export default function Dienstplan() {
             )}
           </p>
         </div>
-        <div className="roster-actions no-print">
+        <div className="page-actions no-print">
           <button className="btn" onClick={runSuggest} disabled={!!published}>
-            <Icon name="sparkle" size={16} /> Vorschlag erstellen
+            <Icon name="sparkle" size={15} /> Vorschlag erstellen
           </button>
           <button className="btn" onClick={printPage}>
-            <Icon name="print" size={16} /> Aushang drucken
+            <Icon name="print" size={15} /> Aushang drucken
           </button>
           <button className="btn btn-primary" onClick={() => setConfirm(true)} disabled={!!published}>
-            <Icon name="send" size={16} /> Veröffentlichen
+            <Icon name="send" size={15} /> Veröffentlichen
           </button>
         </div>
       </div>
@@ -128,7 +128,7 @@ export default function Dienstplan() {
                                 )}
                                 {wish && (
                                   <span className={`wish wish-${wish.kind}`} title={wish.kind === 'gern' ? `Wunsch: gern ${wish.shift ? SHIFTS[wish.shift].label : ''}` : 'Wunsch: kann nicht'}>
-                                    {wish.kind === 'gern' ? '♥' : '✕'}
+                                    {wish.kind === 'gern' ? '+' : '–'}
                                   </span>
                                 )}
                                 {shortNotice[k] && <span className="short-flag" title="Kurzfristig geändert">!</span>}
@@ -201,7 +201,7 @@ export default function Dienstplan() {
             ))}
           </table>
           <p className="legend muted small">
-            <span className="wish wish-gern">♥</span> Wunsch „gern“ · <span className="wish wish-kann_nicht">✕</span> Wunsch „kann nicht“ (ohne Grund) ·{' '}
+            <span className="wish wish-gern">+</span> Wunsch „gern“ · <span className="wish wish-kann_nicht">–</span> Wunsch „kann nicht“ (ohne Grund) ·{' '}
             <b>abwesend</b> ohne Art der Abwesenheit · Sonntag: Sonntagsruhe
           </p>
         </div>
@@ -259,7 +259,7 @@ export default function Dienstplan() {
                       {DAY_SHORT[w.day]} {fmtDate(dayDate(w.day))} · {w.kind === 'gern' ? `gern ${w.shift ? SHIFTS[w.shift].label : 'arbeiten'}` : 'kann nicht'}
                     </small>
                   </span>
-                  <span className={`wish wish-${w.kind}`}>{w.kind === 'gern' ? '♥' : '✕'}</span>
+                  <span className={`wish wish-${w.kind}`}>{w.kind === 'gern' ? '+' : '–'}</span>
                 </div>
               ))}
             </div>

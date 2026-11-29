@@ -1,26 +1,49 @@
 import { useEffect, useState } from 'react';
-import { COMPANY, fmtTime } from './data';
+import { COMPANY, LEAD, fmtTime } from './data';
 import { useDemo } from './store';
-import { Icon, Logo, toast } from './components/ui';
-import Overview from './screens/Overview';
-import Heute from './screens/Heute';
-import Terminal from './screens/Terminal';
+import { Avatar, Icon, Logo, toast } from './components/ui';
+import Dashboard from './screens/Dashboard';
 import Dienstplan from './screens/Dienstplan';
-import Tourblatt from './screens/Tourblatt';
+import Zeiten from './screens/Zeiten';
+import Touren from './screens/Touren';
+import Mitarbeiter from './screens/Mitarbeiter';
+import Terminal from './screens/Terminal';
+import Heute from './screens/Heute';
 
-export type Route = 'start' | 'heute' | 'terminal' | 'dienstplan' | 'tourblatt';
+export type Route = 'uebersicht' | 'dienstplan' | 'zeiten' | 'touren' | 'mitarbeiter' | 'terminal' | 'app';
 
-const NAV: { id: Route; label: string; icon: string; hint: string }[] = [
-  { id: 'start', label: 'Übersicht', icon: 'home', hint: 'Worum es geht' },
-  { id: 'heute', label: 'Mitarbeiter-App', icon: 'phone', hint: '„Heute“' },
-  { id: 'terminal', label: 'Terminal', icon: 'tablet', hint: 'Ohne Handy' },
-  { id: 'dienstplan', label: 'Dienstplan', icon: 'grid', hint: 'Teamleitung' },
-  { id: 'tourblatt', label: 'Tourblatt', icon: 'doc', hint: 'Papier + QR' },
+interface NavItem {
+  id: Route;
+  label: string;
+  icon: string;
+  tag?: string;
+}
+
+const NAV: { group: string; items: NavItem[] }[] = [
+  {
+    group: 'Betrieb',
+    items: [
+      { id: 'uebersicht', label: 'Übersicht', icon: 'home' },
+      { id: 'dienstplan', label: 'Dienstplan', icon: 'grid' },
+      { id: 'zeiten', label: 'Zeiterfassung', icon: 'clock' },
+      { id: 'touren', label: 'Touren', icon: 'truck' },
+    ],
+  },
+  { group: 'Stammdaten', items: [{ id: 'mitarbeiter', label: 'Mitarbeiter', icon: 'users' }] },
+  {
+    group: 'Geräte',
+    items: [
+      { id: 'terminal', label: 'Terminal', icon: 'tablet' },
+      { id: 'app', label: 'Mitarbeiter-App', icon: 'phone', tag: 'Add-on' },
+    ],
+  },
 ];
+
+const ALL = NAV.flatMap((g) => g.items);
 
 function readRoute(): Route {
   const h = window.location.hash.replace(/^#\/?/, '') as Route;
-  return NAV.some((n) => n.id === h) ? h : 'start';
+  return ALL.some((n) => n.id === h) ? h : 'uebersicht';
 }
 
 export default function App() {
@@ -28,59 +51,87 @@ export default function App() {
   const { now, reset } = useDemo();
 
   useEffect(() => {
-    const h = () => setRoute(readRoute());
+    const h = () => {
+      setRoute(readRoute());
+      document.querySelector('.content')?.scrollTo(0, 0);
+    };
     window.addEventListener('hashchange', h);
     return () => window.removeEventListener('hashchange', h);
   }, []);
 
-  const go = (r: Route) => {
-    window.location.hash = r;
-    window.scrollTo(0, 0);
-  };
-
   return (
-    <div className={`app route-${route}`}>
-      <header className="topbar no-print">
-        <a className="topbar-brand" href="#start" aria-label="Parto Crew Übersicht">
-          <Logo size={30} light />
-        </a>
-        <nav className="topnav" aria-label="Bildschirme">
-          {NAV.map((n) => (
-            <a key={n.id} href={`#${n.id}`} className={route === n.id ? 'active' : ''} aria-current={route === n.id ? 'page' : undefined}>
-              <Icon name={n.icon} size={17} />
-              <span>{n.label}</span>
-            </a>
+    <div className={`shell route-${route}`}>
+      <aside className="sidebar no-print">
+        <div className="sb-brand">
+          <Logo size={26} light />
+        </div>
+        <div className="sb-company">
+          <span className="sb-company-name">{COMPANY.short}</span>
+          <span className="sb-company-site">{COMPANY.site}</span>
+        </div>
+        <nav className="sb-nav" aria-label="Hauptnavigation">
+          {NAV.map((g) => (
+            <div key={g.group} className="sb-group">
+              <span className="sb-group-label">{g.group}</span>
+              {g.items.map((n) => (
+                <a key={n.id} href={`#${n.id}`} className={route === n.id ? 'active' : ''} aria-current={route === n.id ? 'page' : undefined}>
+                  <Icon name={n.icon} size={17} />
+                  <span>{n.label}</span>
+                  {n.tag && <span className="sb-tag">{n.tag}</span>}
+                </a>
+              ))}
+            </div>
           ))}
+          <div className="sb-group">
+            <span className="sb-group-label">Verwaltung</span>
+            {['Datenschutz', 'Schnittstellen', 'Einstellungen'].map((l) => (
+              <button key={l} className="sb-disabled" onClick={() => toast(`„${l}“ ist nicht Teil dieses Prototyps`)}>
+                <Icon name={l === 'Datenschutz' ? 'shield' : l === 'Schnittstellen' ? 'plug' : 'gear'} size={17} />
+                <span>{l}</span>
+              </button>
+            ))}
+          </div>
         </nav>
-        <div className="topbar-meta">
-          <span className="demo-pill" title="Alle Daten sind erfunden">
-            Demo · {COMPANY.short}
-          </span>
-          <span className="demo-clock" title="Simulierte Uhrzeit des Demo-Tages">
-            <Icon name="clock" size={15} /> Mo 30.11. · {fmtTime(now)}
-          </span>
+        <div className="sb-foot">
+          <span>Prototyp mit Demodaten</span>
           <button
-            className="ghost-btn"
             onClick={() => {
               reset();
               toast('Demo zurückgesetzt');
             }}
-            title="Alle Eingaben verwerfen"
           >
-            <Icon name="undo" size={15} /> Zurücksetzen
+            <Icon name="undo" size={14} /> Zurücksetzen
           </button>
         </div>
-      </header>
-      <main className="main">
-        {route === 'start' && <Overview go={go} />}
-        {route === 'heute' && <Heute />}
-        {route === 'terminal' && <Terminal />}
-        {route === 'dienstplan' && <Dienstplan />}
-        {route === 'tourblatt' && <Tourblatt />}
-      </main>
-      <footer className="footer no-print">
-        Parto Crew · Klickbarer Prototyp mit Demodaten · Keine echten Personen oder Kunden · Ein Produkt der Parto GmbH
-      </footer>
+      </aside>
+
+      <div className="workspace">
+        <header className="topbar no-print">
+          <label className="search">
+            <Icon name="search" size={15} />
+            <input placeholder="Mitarbeiter, Kunde oder Tour suchen" aria-label="Suche" onKeyDown={(e) => e.key === 'Enter' && toast('Suche ist im Prototyp nicht aktiv')} />
+          </label>
+          <span className="tb-date">
+            <Icon name="calendar" size={15} /> Montag, 30.11.2026 · <b>{fmtTime(now)}</b>
+          </span>
+          <span className="tb-user">
+            <Avatar name={LEAD.name} size={28} />
+            <span>
+              <b>{LEAD.name}</b>
+              <small>Teamleitung</small>
+            </span>
+          </span>
+        </header>
+        <main className="content">
+          {route === 'uebersicht' && <Dashboard />}
+          {route === 'dienstplan' && <Dienstplan />}
+          {route === 'zeiten' && <Zeiten />}
+          {route === 'touren' && <Touren />}
+          {route === 'mitarbeiter' && <Mitarbeiter />}
+          {route === 'terminal' && <Terminal />}
+          {route === 'app' && <Heute />}
+        </main>
+      </div>
     </div>
   );
 }

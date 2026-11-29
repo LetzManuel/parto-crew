@@ -49,8 +49,8 @@ export default function Terminal() {
   return (
     <div className="page device-page terminal-page">
       <div className="device-intro">
-        <p className="eyebrow">Terminal-Modus</p>
-        <h1>Stempeln ohne eigenes Handy</h1>
+        <p className="eyebrow">Geräte · Terminal</p>
+        <h1>Terminal am Standort</h1>
         <p className="muted">
           Ein handelsübliches Android-Tablet am Eingang mit RFID-Leser. Anmeldung mit Ausweiskarte, QR-Ausweis oder kurzer PIN. Keine
           Biometrie: Fingerabdruck und Gesicht sind besondere Daten nach Art. 9 DSGVO und werden nicht angeboten.
@@ -68,7 +68,7 @@ export default function Terminal() {
               <Avatar name={LEAD.name} size={20} /> {LEAD.first} <small>Teamleitung</small>
             </button>
           </div>
-          <p className="muted small">PINs für die Demo: Aylin 1111, Mehmet 2323, Sabine 9999 (alle anderen in den Demodaten).</p>
+          <p className="muted small">PINs für die Demo: Aylin 1111, Mehmet 2323, Andrea 9999 (alle anderen in den Demodaten).</p>
         </div>
         <ul className="callouts">
           <li>

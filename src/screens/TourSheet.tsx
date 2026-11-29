@@ -1,56 +1,21 @@
-import { useState } from 'react';
 import { COMPANY, PROBLEM_REASONS, TOURS, emp, fmtTime } from '../data';
 import { useDemo } from '../store';
-import { Badge, Icon, Logo, QR, printPage } from '../components/ui';
+import { Logo, QR } from '../components/ui';
 
-export default function Tourblatt() {
+export function TourSheet({ tourId }: { tourId: string }) {
   const demo = useDemo();
-  const [tourId, setTourId] = useState('T5');
   const tour = TOURS.find((t) => t.id === tourId)!;
   const driver = emp(tour.driver);
   const sheetCode = `PC-TB:2026-11-30:${tour.id}:v1`;
-  const reported = tour.stops.filter((s) => demo.stops[s.id]?.via === 'Papier').length;
-
   return (
-    <div className="page sheet-page">
-      <div className="sheet-toolbar no-print">
-        <div>
-          <p className="eyebrow">Touren ohne Handy</p>
-          <h1>Papier-Tourblatt</h1>
-          <p className="muted">
-            Für Fahrer ohne Gerät, für die Einarbeitung oder wenn die Technik ausfällt. Jede Zeile hat einen QR-Code; das ganze Blatt wird am
-            Terminal oder von der Disposition gescannt.
-          </p>
-        </div>
-        <div className="sheet-actions">
-          <div className="seg">
-            {TOURS.map((t) => (
-              <button key={t.id} className={t.id === tourId ? 'active' : ''} onClick={() => setTourId(t.id)}>
-                {t.name.split(' ·')[0]} · {emp(t.driver).first}
-              </button>
-            ))}
-          </div>
-          <button className="btn btn-primary" onClick={printPage}>
-            <Icon name="print" size={16} /> Drucken
-          </button>
-          {reported > 0 ? (
-            <Badge tone="ok">{reported} Stopps vom Papier zurückgemeldet</Badge>
-          ) : (
-            <a className="link small" href="#terminal">
-              Zurückmelden am Terminal →
-            </a>
-          )}
-        </div>
-      </div>
-
       <article className="paper" aria-label="Druckansicht Tourblatt">
         <header className="paper-head">
           <div>
             <div className="paper-brand">
-              <span className="company-mark">MN</span>
+              <span className="company-mark">MB</span>
               <span>
                 <b>{COMPANY.name}</b>
-                <small>{COMPANY.site} · Disposition 040 000 000 (Demo)</small>
+                <small>{COMPANY.site} · Disposition {COMPANY.phone}</small>
               </span>
             </div>
             <h2>
@@ -119,7 +84,7 @@ export default function Tourblatt() {
                   </td>
                   <td>{s.proof}</td>
                   <td className="c">
-                    <span className={`box ${st?.status === 'erledigt' ? 'ticked' : ''}`} />
+                    <span className={`tick ${st?.status === 'erledigt' ? 'ticked' : ''}`} />
                   </td>
                   <td className="c">
                     <span className="code-box">{st?.status === 'problem' ? PROBLEM_REASONS.find((p) => p.label === st.problem)?.code ?? '' : ''}</span>
@@ -156,6 +121,5 @@ export default function Tourblatt() {
           </span>
         </div>
       </article>
-    </div>
   );
 }
