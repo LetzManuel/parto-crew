@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Area, COMPANY, DAY_SHORT, DEMAND, EMPLOYEES, LEAD, PLAN_WEEK, QUAL_LABEL, SHIFTS, ShiftCode, WISHES, dayDate, emp, fmtDate, fmtTime, shiftTime } from '../data';
 import { KIND_LABEL, RosterWarning, checkPlan, isAbsent, key, plannedHours, suggest, wishFor } from '../roster';
 import { useDemo } from '../store';
+import { useRole } from '../role';
 import { Avatar, Badge, Icon, Logo, Sheet, printPage, toast } from '../components/ui';
 
 const AREAS: { id: Area; label: string; shifts: ShiftCode[] }[] = [
@@ -13,6 +14,7 @@ type PanelTab = 'pruefen' | 'wuensche' | 'protokoll';
 
 export default function Dienstplan() {
   const demo = useDemo();
+  const ro = !useRole().role.planEdit;
   const { plan, published, overrides, shortNotice } = demo;
   const warnings = useMemo(() => checkPlan(plan), [plan]);
   const [open, setOpen] = useState<string | null>(null);
@@ -52,15 +54,15 @@ export default function Dienstplan() {
           </p>
         </div>
         <div className="page-actions no-print">
-          <button className="btn" onClick={runSuggest} disabled={!!published}>
+          {!ro && <button className="btn" onClick={runSuggest} disabled={!!published}>
             <Icon name="sparkle" size={15} /> Vorschlag erstellen
-          </button>
+          </button>}
           <button className="btn" onClick={printPage}>
             <Icon name="print" size={15} /> Aushang drucken
           </button>
-          <button className="btn btn-primary" onClick={() => setConfirm(true)} disabled={!!published}>
+          {ro ? <Badge tone="neutral">Nur lesen</Badge> : <button className="btn btn-primary" onClick={() => setConfirm(true)} disabled={!!published}>
             <Icon name="send" size={15} /> Veröffentlichen
-          </button>
+          </button>}
         </div>
       </div>
 
@@ -117,7 +119,7 @@ export default function Dienstplan() {
                             {absent ? (
                               <span className="abs-label">abwesend</span>
                             ) : (
-                              <button className="cell-btn" onClick={() => setOpen(isOpen ? null : k)} aria-label={`${e.name} ${DAY_SHORT[d]} bearbeiten`}>
+                              <button className="cell-btn" disabled={ro} onClick={() => setOpen(isOpen ? null : k)} aria-label={`${e.name} ${DAY_SHORT[d]} bearbeiten`}>
                                 {code ? (
                                   <span className={`shift-chip shift-${code}`}>
                                     {SHIFTS[code].label}
@@ -236,7 +238,7 @@ export default function Dienstplan() {
                     </span>
                   ) : (
                     w.blocking && (
-                      <button className="btn btn-sm" onClick={() => setOverrideFor(w)} disabled={!!published}>
+                      <button className="btn btn-sm" onClick={() => setOverrideFor(w)} disabled={!!published || ro}>
                         Mit Begründung übergehen
                       </button>
                     )
