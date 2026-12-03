@@ -7,6 +7,7 @@ import { COMPANY, CURRENT_WEEK, DEMAND, EMPLOYEES, Employee, LEAD, SHIFTS, Shift
 import { areaShift, availText, isAvailable, restHours } from '../roster';
 import { useDemo } from '../store';
 import { Avatar, Badge, Icon, Sheet, toast } from './ui';
+import { CrewMark } from './brand';
 
 /** Stand-in for the team lead when she is away (every alert has a substitute role). */
 const DEPUTY = 'Florian Brandl (Vorarbeiter Lager)';
@@ -261,7 +262,7 @@ function NotifySheet({ gap, onClose }: { gap: Gap; onClose: () => void }) {
           <span className="lock-time">{fmtTime(now)}</span>
           <div className="push">
             <span className="push-app">
-              <Icon name="users" size={13} /> Parto Crew · jetzt
+              <CrewMark size={15} tile /> Parto Crew · jetzt
             </span>
             <b>{title}</b>
             <span>{line}. Tippen, um Ersatz anzufragen.</span>
