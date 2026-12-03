@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CURRENT_WEEK, EMPLOYEES, FRIDAY_RECORDS, LEAD, SHIFTS, emp, fmtTime, shiftTime } from '../data';
+import { EMPLOYEES, FRIDAY_RECORDS, LEAD, SHIFTS, emp, fmtTime, shiftTime } from '../data';
 import { PUNCH_LABEL, PunchType, fmtMinutes, useDemo, workStatus, workedMinutes } from '../store';
 import { Avatar, Badge, Icon, PageHead, Sheet, toast } from '../components/ui';
 
@@ -166,10 +166,10 @@ export default function Zeiten() {
               </thead>
               <tbody>
                 {EMPLOYEES.filter((e) => {
-                  const c = CURRENT_WEEK[e.id]?.[0];
+                  const c = demo.today[e.id];
                   return c && c !== 'abw';
                 }).map((e) => {
-                  const code = CURRENT_WEEK[e.id][0] as keyof typeof SHIFTS;
+                  const code = demo.today[e.id] as keyof typeof SHIFTS;
                   const p = demo.punches[e.id] ?? [];
                   const st = workStatus(p);
                   return (

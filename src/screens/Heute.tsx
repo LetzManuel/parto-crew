@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CURRENT_WEEK, LEAD, PROBLEM_REASONS, SHIFTS, Stop, TOURS, WAREHOUSE_TASKS, emp, fmtTime, shiftTime } from '../data';
+import { LEAD, PROBLEM_REASONS, SHIFTS, Stop, TOURS, WAREHOUSE_TASKS, emp, fmtTime, shiftTime } from '../data';
 import { Channel, PUNCH_LABEL, fmtMinutes, useDemo, workStatus, workedMinutes } from '../store';
 import { Avatar, Badge, Icon, Sheet, toast } from '../components/ui';
 import MyWeek from '../components/MyWeek';
@@ -103,7 +103,7 @@ export default function Heute() {
 function TodayTab({ empId }: { empId: string }) {
   const demo = useDemo();
   const e = emp(empId);
-  const code = CURRENT_WEEK[empId]?.[0];
+  const code = demo.today[empId];
   const shift = code && code !== 'abw' ? SHIFTS[code] : null;
   const punches = demo.punches[empId];
   const status = workStatus(punches);
@@ -129,12 +129,35 @@ function TodayTab({ empId }: { empId: string }) {
       </div>
 
       {notices.map((n) => (
-        <div key={n.id} className="notice">
+        <div key={n.id} className={`notice ${n.request ? 'notice-req' : ''}`}>
           <Icon name="bell" size={18} />
           <span>{n.text}</span>
-          <button className="btn btn-sm" onClick={() => demo.readNotice(n.id)}>
-            Gelesen
-          </button>
+          {n.request ? (
+            <span className="btn-pair">
+              <button
+                className="btn btn-sm"
+                onClick={() => {
+                  demo.answerCover(empId, false);
+                  toast('Abgesagt. Ein Grund ist nicht nötig.');
+                }}
+              >
+                Absagen
+              </button>
+              <button
+                className="btn btn-sm btn-primary"
+                onClick={() => {
+                  demo.answerCover(empId, true);
+                  toast('Danke! Die Schicht steht jetzt in deinem Plan.');
+                }}
+              >
+                Zusagen
+              </button>
+            </span>
+          ) : (
+            <button className="btn btn-sm" onClick={() => demo.readNotice(n.id)}>
+              Gelesen
+            </button>
+          )}
         </div>
       ))}
 
@@ -170,7 +193,7 @@ function TodayTab({ empId }: { empId: string }) {
         </button>
       </div>
 
-      {tour ? <TourBlock tourId={tour.id} working={status === 'arbeitet'} /> : <TaskBlock />}
+      {tour ? <TourBlock tourId={tour.id} working={status === 'arbeitet'} /> : shift ? <TaskBlock /> : null}
     </div>
   );
 }

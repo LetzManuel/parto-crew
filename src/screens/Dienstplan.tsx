@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Area, COMPANY, DAY_SHORT, DEMAND, EMPLOYEES, LEAD, PLAN_WEEK, QUAL_LABEL, SHIFTS, ShiftCode, WISHES, dayDate, emp, fmtDate, fmtTime, shiftTime } from '../data';
-import { KIND_LABEL, RosterWarning, checkPlan, isAbsent, key, plannedHours, suggest, wishFor } from '../roster';
+import { KIND_LABEL, RosterWarning, availText, checkPlan, isAbsent, key, plannedHours, suggest, wishFor } from '../roster';
 import { useDemo } from '../store';
 import { useRole } from '../role';
 import { Avatar, Badge, Icon, Logo, Sheet, printPage, toast } from '../components/ui';
@@ -16,7 +16,8 @@ export default function Dienstplan() {
   const demo = useDemo();
   const ro = !useRole().role.planEdit;
   const { plan, published, overrides, shortNotice } = demo;
-  const warnings = useMemo(() => checkPlan(plan), [plan]);
+  const ctx = useMemo(() => ({ avail: demo.avail, rules: demo.rules }), [demo.avail, demo.rules]);
+  const warnings = useMemo(() => checkPlan(plan, ctx), [plan, ctx]);
   const [open, setOpen] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<string[]>([]);
   const [tab, setTab] = useState<PanelTab>('pruefen');
@@ -24,10 +25,10 @@ export default function Dienstplan() {
   const [confirm, setConfirm] = useState(false);
 
   const blockingOpen = warnings.filter((w) => w.blocking && !overrides[w.id]);
-  const cellWarn = (k: string) => warnings.some((w) => w.cells.includes(k) && !overrides[w.id] && (w.kind === 'recht' || w.kind === 'wunsch'));
+  const cellWarn = (k: string) => warnings.some((w) => w.cells.includes(k) && !overrides[w.id] && (w.kind === 'recht' || w.kind === 'wunsch' || w.kind === 'verfuegbar' || w.kind === 'regel'));
 
   const runSuggest = () => {
-    const { plan: next, added } = suggest(plan);
+    const { plan: next, added } = suggest(plan, ctx);
     demo.setPlan(next);
     demo.addLog(LEAD.name, `Vorschlag übernommen (${added} Dienste ergänzt)`);
     toast(added ? `${added} Dienste vorgeschlagen. Bitte prüfen.` : 'Keine weiteren Dienste möglich');
@@ -57,6 +58,19 @@ export default function Dienstplan() {
           {!ro && <button className="btn" onClick={runSuggest} disabled={!!published}>
             <Icon name="sparkle" size={15} /> Vorschlag erstellen
           </button>}
+          {!ro && (
+            <button
+              className="btn"
+              onClick={() => {
+                demo.resetPlan();
+                setOpen(null);
+                setTab('pruefen');
+                toast('Plan auf Ausgangsstand zurückgesetzt. Übrige Demo bleibt unverändert.');
+              }}
+            >
+              <Icon name="undo" size={15} /> Plan zurücksetzen
+            </button>
+          )}
           <button className="btn" onClick={printPage}>
             <Icon name="print" size={15} /> Aushang drucken
           </button>
@@ -102,6 +116,8 @@ export default function Dienstplan() {
                           <small>
                             {e.job}
                             {e.quals.includes('stapler') && <span className="qual" title={QUAL_LABEL.stapler}>Stapler</span>}
+                            {e.quals.includes('ersthelfer') && <span className="qual qual-aid" title={QUAL_LABEL.ersthelfer}>EH</span>}
+                            {demo.avail[e.id] && <span className="qual qual-avail" title={`Feste Verfügbarkeit: ${availText(demo.avail[e.id])}`}>{availText(demo.avail[e.id]).split(' · ')[0]}</span>}
                           </small>
                         </span>
                       </td>
@@ -111,11 +127,14 @@ export default function Dienstplan() {
                         const absent = isAbsent(e.id, d);
                         const wish = wishFor(e.id, d);
                         const isOpen = open === k;
+                        const av = demo.avail[e.id];
+                        const offDay = !!av && !av.days.includes(d);
                         return (
                           <td
                             key={d}
-                            className={`r-cell ${d === 6 ? 'r-sun' : ''} ${absent ? 'r-absent' : ''} ${highlight.includes(k) ? 'r-hl' : ''} ${cellWarn(k) ? 'r-warn' : ''}`}
+                            className={`r-cell ${d === 6 ? 'r-sun' : ''} ${absent ? 'r-absent' : ''} ${offDay && !absent ? 'r-off' : ''} ${highlight.includes(k) ? 'r-hl' : ''} ${cellWarn(k) ? 'r-warn' : ''}`}
                           >
+                            {offDay && !absent && !code && <span className="off-label" title={`Verfügbarkeit: ${availText(av)}`}>nicht verfügbar</span>}
                             {absent ? (
                               <span className="abs-label">abwesend</span>
                             ) : (

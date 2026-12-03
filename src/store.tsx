@@ -3,7 +3,7 @@
 // Nothing leaves the browser; a reload resets the demo.
 
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { INITIAL_PLAN, LEAD, PLAN_WEEK, ShiftCode, dayDate, fmtDate } from './data';
+import { AVAILABILITY, Availability, CURRENT_WEEK, INITIAL_PLAN, LEAD, PLAN_RULES, PLAN_WEEK, PlanRule, SHIFTS, ShiftCode, TODAY_CALLOFF, dayDate, emp, fmtDate, shiftTime } from './data';
 import { Plan, key } from './roster';
 
 export type PunchType = 'kommen' | 'pause' | 'pause_ende' | 'gehen';
@@ -36,6 +36,16 @@ export interface Notice {
   emp: string;
   text: string;
   read: boolean;
+  /** Voluntary request to cover a shift today; the person can accept or decline. */
+  request?: ShiftCode;
+}
+
+export interface CoverRequest {
+  shift: ShiftCode;
+  at: Date;
+  asked: string[];
+  answers: Record<string, 'zugesagt' | 'abgesagt'>;
+  filledBy?: string;
 }
 
 interface Published {
@@ -57,6 +67,11 @@ interface DemoState {
   leaveRequests: { emp: string; from: string; to: string; at: Date }[];
   leaveDecisions: Record<number, 'genehmigt' | 'abgelehnt'>;
   approved: Record<string, true>;
+  /** Today's shifts (Monday 30.11.), changed by call-offs and covers. */
+  today: Record<string, ShiftCode | 'abw' | null>;
+  cover: CoverRequest | null;
+  avail: Record<string, Availability>;
+  rules: PlanRule[];
 }
 
 interface DemoApi extends DemoState {
@@ -73,6 +88,12 @@ interface DemoApi extends DemoState {
   decideLeave: (index: number, decision: 'genehmigt' | 'abgelehnt') => void;
   approve: (ids: string[]) => void;
   reset: () => void;
+  resetPlan: () => void;
+  requestCover: (shift: ShiftCode, ids: string[]) => void;
+  answerCover: (empId: string, yes: boolean) => void;
+  setAvail: (empId: string, a: Availability | null) => void;
+  addRule: (r: Omit<PlanRule, 'id' | 'by'>) => void;
+  removeRule: (id: string) => void;
 }
 
 const Ctx = createContext<DemoApi | null>(null);
@@ -101,8 +122,14 @@ function initial(): DemoState {
     leaveRequests: [{ emp: 'florian', from: '2026-12-21', to: '2026-12-23', at: new Date(2026, 10, 27, 15, 12) }],
     leaveDecisions: {},
     approved: {},
+    today: { ...Object.fromEntries(Object.entries(CURRENT_WEEK).map(([id, w]) => [id, w[0]])), [TODAY_CALLOFF.emp]: 'abw' },
+    cover: null,
+    avail: { ...AVAILABILITY },
+    rules: [...PLAN_RULES],
   };
 }
+
+const log1 = (s: DemoState, text: string, who = LEAD.name) => [{ at: s.now, who, text }, ...s.log];
 
 export function DemoProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<DemoState>(initial);
@@ -181,6 +208,71 @@ export function DemoProvider({ children }: { children: ReactNode }) {
           approved: { ...s.approved, ...Object.fromEntries(ids.map((id) => [id, true as const])) },
           log: [{ at: s.now, who: LEAD.name, text: `Arbeitszeiten freigegeben (${ids.length})` }, ...s.log],
         })),
+      resetPlan: () =>
+        setState((s) => ({
+          ...s,
+          plan: { ...INITIAL_PLAN },
+          published: null,
+          overrides: {},
+          shortNotice: {},
+          notices: s.notices.filter((n) => n.request),
+          log: log1(s, `Dienstplan KW ${PLAN_WEEK} auf Ausgangsstand zurückgesetzt`),
+        })),
+      requestCover: (shift, ids) =>
+        setState((s) => ({
+          ...s,
+          cover: { shift, at: s.now, asked: ids, answers: {} },
+          notices: [
+            ...s.notices,
+            ...ids.map((id) => ({
+              id: `cover:${id}:${s.now.getTime()}`,
+              emp: id,
+              text: `Anfrage: Kannst du heute ${SHIFTS[shift].label} ${shiftTime(SHIFTS[shift])} übernehmen? Freiwillig, Absage ohne Grund.`,
+              read: false,
+              request: shift,
+            })),
+          ],
+          log: log1(s, `Ersatz für ${SHIFTS[shift].label} heute angefragt (${ids.length} Personen)`),
+        })),
+      answerCover: (empId, yes) =>
+        setState((s) => {
+          if (!s.cover) return s;
+          const answers = { ...s.cover.answers, [empId]: yes ? ('zugesagt' as const) : ('abgesagt' as const) };
+          const fill = yes && !s.cover.filledBy;
+          const shift = s.cover.shift;
+          const notices = s.notices
+            .map((n) => (n.request && n.emp === empId ? { ...n, read: true } : n))
+            .concat(
+              fill
+                ? s.cover.asked
+                    .filter((id) => id !== empId && !answers[id])
+                    .map((id) => ({ id: `filled:${id}:${s.now.getTime()}`, emp: id, text: 'Danke! Die Schicht von heute ist inzwischen besetzt.', read: false }))
+                : [],
+            )
+            .map((n) => (fill && n.request && n.emp !== empId ? { ...n, read: true } : n));
+          return {
+            ...s,
+            cover: { ...s.cover, answers, filledBy: fill ? empId : s.cover.filledBy },
+            today: fill ? { ...s.today, [empId]: shift } : s.today,
+            notices,
+            log: log1(s, `${yes ? 'Zusage' : 'Absage'} für ${SHIFTS[shift].label} heute`, emp(empId).name),
+          };
+        }),
+      setAvail: (empId, a) =>
+        setState((s) => {
+          const avail = { ...s.avail };
+          if (a) avail[empId] = a;
+          else delete avail[empId];
+          return { ...s, avail, log: log1(s, `Verfügbarkeit geändert: ${emp(empId).name}`) };
+        }),
+      addRule: (r) =>
+        setState((s) => ({
+          ...s,
+          rules: [...s.rules, { ...r, id: `r${s.now.getTime()}`, by: LEAD.name }],
+          log: log1(s, `Planungsregel angelegt: ${emp(r.a).name} und ${emp(r.b).name}`),
+        })),
+      removeRule: (id) =>
+        setState((s) => ({ ...s, rules: s.rules.filter((r) => r.id !== id), log: log1(s, 'Planungsregel entfernt') })),
       reset: () => {
         setT0(Date.now());
         setState(initial());

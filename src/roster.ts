@@ -2,7 +2,32 @@
 // The software only suggests; a human always publishes (decision C9).
 // Legal limits warn and can be overridden with a logged reason (C10).
 
-import { ABSENCES, DAY_SHORT, DEMAND, EMPLOYEES, Employee, SHIFTS, ShiftCode, WISHES, emp } from './data';
+import { ABSENCES, AVAILABILITY, Availability, DAY_SHORT, DEMAND, EMPLOYEES, Employee, FIRST_AID_RULE, PLAN_RULES, PlanRule, SHIFTS, ShiftCode, WISHES, emp } from './data';
+
+/** Per-company planning settings that the team lead can change in the demo. */
+export interface PlanContext {
+  avail: Record<string, Availability>;
+  rules: PlanRule[];
+}
+
+export const DEFAULT_CONTEXT: PlanContext = { avail: AVAILABILITY, rules: PLAN_RULES };
+
+export function isAvailable(ctx: PlanContext, empId: string, day: number, code: ShiftCode): boolean {
+  const a = ctx.avail[empId];
+  return !a || (a.days.includes(day) && a.shifts.includes(code));
+}
+
+export function availText(a: Availability | undefined): string {
+  if (!a) return 'keine Einschränkung';
+  const days = a.days.map((d) => DAY_SHORT[d]).join(', ');
+  const shifts = a.shifts.map((c) => SHIFTS[c].label).join(', ');
+  return `${days} · ${shifts}`;
+}
+
+/** The colleague that rule `r` pairs with `empId`, if any. */
+function partner(r: PlanRule, empId: string): string | null {
+  return r.a === empId ? r.b : r.b === empId ? r.a : null;
+}
 
 export type Plan = Record<string, ShiftCode>;
 
@@ -34,7 +59,7 @@ export function restHours(a: ShiftCode, b: ShiftCode): number {
   return 24 - SHIFTS[a].end + SHIFTS[b].start;
 }
 
-export type WarningKind = 'recht' | 'besetzung' | 'qualifikation' | 'wunsch' | 'hinweis';
+export type WarningKind = 'recht' | 'besetzung' | 'qualifikation' | 'verfuegbar' | 'regel' | 'wunsch' | 'hinweis';
 
 export interface RosterWarning {
   id: string;
@@ -51,13 +76,15 @@ export const KIND_LABEL: Record<WarningKind, string> = {
   recht: 'Gesetz',
   besetzung: 'Besetzung',
   qualifikation: 'Qualifikation',
+  verfuegbar: 'Verfügbarkeit',
+  regel: 'Planungsregel',
   wunsch: 'Wunsch',
   hinweis: 'Hinweis',
 };
 
 const fmtH = (h: number) => h.toLocaleString('de-DE', { maximumFractionDigits: 1 });
 
-export function checkPlan(plan: Plan): RosterWarning[] {
+export function checkPlan(plan: Plan, ctx: PlanContext = DEFAULT_CONTEXT): RosterWarning[] {
   const out: RosterWarning[] = [];
 
   for (const e of EMPLOYEES) {
@@ -116,6 +143,36 @@ export function checkPlan(plan: Plan): RosterWarning[] {
         blocking: false,
       });
     }
+    // Fixed availability
+    for (let d = 0; d < 7; d++) {
+      const c = plan[key(e.id, d)];
+      if (c && !isAvailable(ctx, e.id, d, c)) {
+        out.push({
+          id: `avail:${e.id}:${d}`,
+          kind: 'verfuegbar',
+          title: `${e.name}: ${DAY_SHORT[d]} ${SHIFTS[c].label} außerhalb der Verfügbarkeit`,
+          detail: `Vereinbart: ${availText(ctx.avail[e.id])}. Nur nach Absprache einplanen.`,
+          cells: [key(e.id, d)],
+          blocking: false,
+        });
+      }
+    }
+    // Induction: the new colleague works in the same shift as the mentor
+    for (const r of ctx.rules.filter((x) => x.kind === 'pate' && x.a === e.id)) {
+      for (let d = 0; d < 7; d++) {
+        const c = plan[key(e.id, d)];
+        if (c && plan[key(r.b, d)] !== c) {
+          out.push({
+            id: `pate:${r.id}:${d}`,
+            kind: 'regel',
+            title: `${DAY_SHORT[d]} ${SHIFTS[c].label}: ${e.name} ohne Pate ${emp(r.b).name}`,
+            detail: `Planungsregel „Einarbeitung“ bis ${r.until}.`,
+            cells: [key(e.id, d)],
+            blocking: false,
+          });
+        }
+      }
+    }
     // Wishes
     for (let d = 0; d < 7; d++) {
       const w = wishFor(e.id, d);
@@ -147,6 +204,16 @@ export function checkPlan(plan: Plan): RosterWarning[] {
           blocking: false,
         });
       }
+      if (SHIFTS[code].area === 'lager' && people.length && !people.some((e) => e.quals.includes('ersthelfer'))) {
+        out.push({
+          id: `aid:${code}:${d}`,
+          kind: 'regel',
+          title: `${DAY_SHORT[d]} ${areaShift(code)}: keine Person mit Erste-Hilfe-Ausbildung`,
+          detail: `Teamregel: ${FIRST_AID_RULE}.`,
+          cells: people.map((e) => key(e.id, d)),
+          blocking: false,
+        });
+      }
       if (dem.stapler) {
         const n = people.filter((e) => e.quals.includes('stapler')).length;
         if (n < dem.stapler) {
@@ -163,7 +230,7 @@ export function checkPlan(plan: Plan): RosterWarning[] {
     });
   }
 
-  const order: WarningKind[] = ['recht', 'qualifikation', 'besetzung', 'wunsch', 'hinweis'];
+  const order: WarningKind[] = ['recht', 'qualifikation', 'besetzung', 'verfuegbar', 'regel', 'wunsch', 'hinweis'];
   return out.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
 }
 
@@ -184,7 +251,7 @@ function restOk(plan: Plan, e: Employee, d: number, code: ShiftCode): boolean {
  * wishes and rest periods. Manual entries are kept as they are; the planner
  * decides about them.
  */
-export function suggest(current: Plan): { plan: Plan; added: number } {
+export function suggest(current: Plan, ctx: PlanContext = DEFAULT_CONTEXT): { plan: Plan; added: number } {
   const plan: Plan = { ...current };
   let added = 0;
   const codes: ShiftCode[] = ['F', 'S', 'T'];
@@ -201,15 +268,18 @@ export function suggest(current: Plan): { plan: Plan; added: number } {
         const needStapler = dem.stapler
           ? assigned().filter((e) => e.quals.includes('stapler')).length < dem.stapler
           : false;
-        const candidates = EMPLOYEES.filter(
-          (e) =>
-            e.area === area &&
-            !plan[key(e.id, d)] &&
-            !isAbsent(e.id, d) &&
-            wishFor(e.id, d)?.kind !== 'kann_nicht' &&
-            plannedHours(plan, e.id) + SHIFTS[code].paidHours <= e.weeklyHours + 0.01 &&
-            restOk(plan, e, d, code),
-        );
+        const eligible = (e: Employee) =>
+          e.area === area &&
+          !plan[key(e.id, d)] &&
+          !isAbsent(e.id, d) &&
+          wishFor(e.id, d)?.kind !== 'kann_nicht' &&
+          isAvailable(ctx, e.id, d, code) &&
+          plannedHours(plan, e.id) + SHIFTS[code].paidHours <= e.weeklyHours + 0.01 &&
+          restOk(plan, e, d, code);
+        // A colleague in induction only works in a shift where the mentor is or can still join.
+        const mentorOk = (e: Employee) =>
+          ctx.rules.every((r) => r.kind !== 'pate' || r.a !== e.id || plan[key(r.b, d)] === code || (!plan[key(r.b, d)] && eligible(emp(r.b))));
+        const candidates = EMPLOYEES.filter((e) => eligible(e) && mentorOk(e));
         if (!candidates.length) break;
         const score = (e: Employee) => {
           let s = plannedHours(plan, e.id) / e.weeklyHours; // fill evenly
@@ -218,11 +288,28 @@ export function suggest(current: Plan): { plan: Plan; added: number } {
           const w = wishFor(e.id, d);
           if (w?.kind === 'gern' && (!w.shift || w.shift === code)) s -= 1.5;
           if (d === 5) s += saturdayCount(plan, e.id) * 0.5; // spread Saturdays fairly
+          const needAid = area === 'lager' && !assigned().some((x) => x.quals.includes('ersthelfer'));
+          if (needAid && e.quals.includes('ersthelfer')) s -= 1;
+          for (const r of ctx.rules) {
+            const p = partner(r, e.id);
+            if (!p) continue;
+            const together = plan[key(p, d)] === code;
+            if (r.kind === 'pate' && r.a === e.id) s += together ? -2 : 3; // new colleague only with mentor
+            else if (together) s -= r.kind === 'pate' ? 2 : 1;
+          }
           return s;
         };
         candidates.sort((a, b) => score(a) - score(b) || a.name.localeCompare(b.name));
-        plan[key(candidates[0].id, d)] = code;
+        const chosen = candidates[0];
+        plan[key(chosen.id, d)] = code;
         added++;
+        // Bring the mentor into the same shift.
+        for (const r of ctx.rules) {
+          if (r.kind === 'pate' && r.a === chosen.id && !plan[key(r.b, d)] && eligible(emp(r.b))) {
+            plan[key(r.b, d)] = code;
+            added++;
+          }
+        }
       }
     }
   }

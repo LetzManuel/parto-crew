@@ -33,7 +33,7 @@ export function fmtTime(d: Date): string {
 
 export type Area = 'lager' | 'touren';
 export type WorkMode = 'app' | 'terminal' | 'papier' | 'vorgesetzt';
-export type Qualification = 'stapler' | 'fs_ce';
+export type Qualification = 'stapler' | 'fs_ce' | 'ersthelfer';
 
 export interface Employee {
   id: string;
@@ -58,15 +58,16 @@ export const MODE_LABEL: Record<WorkMode, string> = {
 export const QUAL_LABEL: Record<Qualification, string> = {
   stapler: 'Staplerschein',
   fs_ce: 'Führerschein CE',
+  ersthelfer: 'Ersthelfer',
 };
 
 export const EMPLOYEES: Employee[] = [
-  { id: 'aylin', name: 'Aylin Kaya', first: 'Aylin', job: 'Lager', area: 'lager', quals: ['stapler'], weeklyHours: 38.5, mode: 'terminal', pin: '1111' },
+  { id: 'aylin', name: 'Aylin Kaya', first: 'Aylin', job: 'Lager', area: 'lager', quals: ['stapler', 'ersthelfer'], weeklyHours: 38.5, mode: 'terminal', pin: '1111' },
   { id: 'piotr', name: 'Piotr Nowak', first: 'Piotr', job: 'Lager', area: 'lager', quals: ['stapler'], weeklyHours: 38.5, mode: 'terminal', pin: '2222' },
-  { id: 'tobias', name: 'Tobias Gruber', first: 'Tobias', job: 'Lager', area: 'lager', quals: ['stapler'], weeklyHours: 38.5, mode: 'app', pin: '3333' },
-  { id: 'florian', name: 'Florian Brandl', first: 'Florian', job: 'Lager', area: 'lager', quals: ['stapler'], weeklyHours: 38.5, mode: 'terminal', pin: '4444' },
+  { id: 'tobias', name: 'Tobias Gruber', first: 'Tobias', job: 'Lager', area: 'lager', quals: ['stapler', 'ersthelfer'], weeklyHours: 38.5, mode: 'app', pin: '3333' },
+  { id: 'florian', name: 'Florian Brandl', first: 'Florian', job: 'Lager', area: 'lager', quals: ['stapler', 'ersthelfer'], weeklyHours: 38.5, mode: 'terminal', pin: '4444' },
   { id: 'josef', name: 'Josef Wimmer', first: 'Josef', job: 'Lager', area: 'lager', quals: [], weeklyHours: 38.5, mode: 'vorgesetzt', pin: '5555' },
-  { id: 'julia', name: 'Julia Neumann', first: 'Julia', job: 'Lager (Teilzeit)', area: 'lager', quals: [], weeklyHours: 30, mode: 'app', pin: '6666' },
+  { id: 'julia', name: 'Julia Neumann', first: 'Julia', job: 'Lager (Teilzeit)', area: 'lager', quals: ['ersthelfer'], weeklyHours: 30, mode: 'app', pin: '6666' },
   { id: 'lena', name: 'Lena Hofer', first: 'Lena', job: 'Lager (Teilzeit)', area: 'lager', quals: [], weeklyHours: 22.5, mode: 'terminal', pin: '7777' },
   { id: 'maria', name: 'Maria Popescu', first: 'Maria', job: 'Lager (Minijob)', area: 'lager', quals: [], weeklyHours: 7.5, mode: 'vorgesetzt', pin: '8888', minijob: true },
   { id: 'jonas', name: 'Jonas Weber', first: 'Jonas', job: 'Fahrer', area: 'touren', quals: ['fs_ce'], weeklyHours: 38.5, mode: 'app', pin: '1212' },
@@ -124,9 +125,9 @@ export const DEMAND: Record<ShiftCode, (Demand | null)[]> = {
 
 /** The current, already published week (KW 49), one entry per weekday. */
 export const CURRENT_WEEK: Record<string, (ShiftCode | 'abw' | null)[]> = {
-  aylin: ['F', 'F', 'F', 'S', 'S', null, null],
+  aylin: ['S', 'F', 'F', 'S', 'S', null, null],
   piotr: ['F', 'F', 'S', 'S', 'S', null, null],
-  tobias: ['F', 'F', 'F', 'F', null, 'F', null],
+  tobias: [null, 'S', 'S', 'S', null, 'F', null],
   florian: ['F', 'S', 'S', 'F', 'F', null, null],
   josef: ['S', 'S', 'F', 'F', 'F', null, null],
   julia: ['F', 'F', null, 'S', 'S', null, null],
@@ -161,6 +162,50 @@ export const WISHES: Wish[] = [
   { emp: 'maria', day: 5, kind: 'gern', shift: 'F' },
   { emp: 'daniel', day: 4, kind: 'kann_nicht' },
 ];
+
+/**
+ * Fixed availability (contract or agreement), e.g. "Minijob, only Fri and Sat early".
+ * No entry means no restriction. The reason is never stored.
+ */
+export interface Availability {
+  days: number[];
+  shifts: ShiftCode[];
+}
+
+export const AVAILABILITY: Record<string, Availability> = {
+  maria: { days: [4, 5], shifts: ['F'] },
+  julia: { days: [0, 1, 2, 3], shifts: ['F', 'S'] },
+};
+
+/**
+ * Planning rules between people. Always phrased positively (who works together),
+ * visible to planners and the person concerned, with an end date; changes are logged.
+ */
+export type RuleKind = 'pate' | 'zusammen';
+export interface PlanRule {
+  id: string;
+  kind: RuleKind;
+  a: string;
+  b: string;
+  until: string;
+  by: string;
+}
+
+export const RULE_LABEL: Record<RuleKind, string> = {
+  pate: 'Einarbeitung: arbeitet zusammen mit Pate',
+  zusammen: 'Arbeiten gern zusammen',
+};
+
+export const PLAN_RULES: PlanRule[] = [
+  { id: 'r1', kind: 'pate', a: 'josef', b: 'florian', until: '31.12.2026', by: 'Andrea Lechner' },
+  { id: 'r2', kind: 'zusammen', a: 'jonas', b: 'felix', until: '31.05.2027', by: 'Andrea Lechner' },
+];
+
+/** Team rule for every warehouse shift. */
+export const FIRST_AID_RULE = 'Je Lagerschicht mindestens eine Person mit Erste-Hilfe-Ausbildung';
+
+/** Short-notice call-off this morning. Only "abwesend" is shown, never a reason. */
+export const TODAY_CALLOFF = { emp: 'aylin', at: '05:20', via: 'App' };
 
 /** Entries the team lead placed by hand before asking for a suggestion. */
 export const INITIAL_PLAN: Record<string, ShiftCode> = {
@@ -267,10 +312,11 @@ export const WAREHOUSE_TASKS: WarehouseTask[] = [
 
 /** Expiry of qualifications (month/year), shown in the staff list. */
 export const QUAL_EXPIRY: Record<string, Partial<Record<Qualification, string>>> = {
-  aylin: { stapler: '05/2028' },
+  aylin: { stapler: '05/2028', ersthelfer: '03/2028' },
   piotr: { stapler: '12/2026' },
-  tobias: { stapler: '09/2027' },
-  florian: { stapler: '02/2029' },
+  tobias: { stapler: '09/2027', ersthelfer: '10/2027' },
+  florian: { stapler: '02/2029', ersthelfer: '04/2027' },
+  julia: { ersthelfer: '06/2028' },
   jonas: { fs_ce: '03/2029' },
   mehmet: { fs_ce: '07/2027' },
   anna: { fs_ce: '01/2027' },
