@@ -49,6 +49,7 @@ const PATHS: Record<string, string> = {
   phone: 'M7 2h10v20H7zM11 18h2',
   tablet: 'M4 3h16v18H4zM11 18h2',
   grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  window: 'M3 4h18v16H3zM3 8h18M6 6h.5M8.5 6h.5',
   doc: 'M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8',
   eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zm10 3a3 3 0 100-6 3 3 0 000 6z',
   undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3',
