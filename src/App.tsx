@@ -49,6 +49,35 @@ function readRoute(): Route {
   return ALL.some((n) => n.id === h) ? h : 'uebersicht';
 }
 
+export type Look = 'classic' | 'modern';
+
+const LOOKS: { id: Look; label: string; hint: string; icon: string }[] = [
+  { id: 'classic', label: 'Klassisch', hint: 'Menüband, Ordnerbaum, Statusleiste', icon: 'window' },
+  { id: 'modern', label: 'Modern', hint: 'Seitenleiste und Karten', icon: 'card' },
+];
+
+const LOOK_KEY = 'parto-crew-look';
+
+// Presentation switch between the classic desktop look (default) and the
+// earlier modern look. Only the shell and styles change; demo data stays.
+export function readLook(): Look {
+  try {
+    return localStorage.getItem(LOOK_KEY) === 'modern' ? 'modern' : 'classic';
+  } catch {
+    return 'classic';
+  }
+}
+
+export function applyLook(look: Look) {
+  document.documentElement.classList.toggle('look-classic', look === 'classic');
+  document.documentElement.classList.toggle('look-modern', look === 'modern');
+  try {
+    localStorage.setItem(LOOK_KEY, look);
+  } catch {
+    /* storage unavailable: look still applies for this visit */
+  }
+}
+
 export default function App() {
   const [route, setRoute] = useState<Route>(readRoute);
   const { now, reset } = useDemo();
@@ -73,6 +102,15 @@ export default function App() {
     return () => window.removeEventListener('hashchange', h);
   }, []);
 
+  const [look, setLookState] = useState<Look>(readLook);
+  const setLook = (next: Look) => {
+    setLookState(next);
+    setMenu(false);
+    toast(next === 'classic' ? 'Klassische Optik' : 'Moderne Optik');
+  };
+  useEffect(() => {
+    applyLook(look);
+  }, [look]);
   const [tab, setTab] = useState<'datei' | 'start' | 'ansicht' | 'hilfe'>('start');
   const [closed, setClosed] = useState<Record<string, boolean>>({});
   const doReset = () => {
@@ -80,6 +118,141 @@ export default function App() {
     toast('Demo zurückgesetzt');
   };
   const current = ALL.find((n) => n.id === route);
+
+  const roleMenu = (
+    <>
+      <div className="role-backdrop" onClick={() => setMenu(false)} />
+      <div className="role-menu" role="menu">
+        <p className="role-menu-head">Demo: Ansicht als Rolle</p>
+        {ROLES.map((r) => (
+          <button key={r.id} role="menuitemradio" aria-checked={r.id === role.id} className={r.id === role.id ? 'active' : ''} onClick={() => switchRole(r.id)}>
+            <Avatar name={r.person} size={26} />
+            <span>
+              <b>{r.label}</b>
+              <small>
+                {r.person} · {r.job}
+              </small>
+            </span>
+            {r.id === role.id && <Icon name="check" size={14} />}
+          </button>
+        ))}
+        <p className="role-menu-head">Demo: Optik</p>
+        {LOOKS.map((l) => (
+          <button key={l.id} role="menuitemradio" aria-checked={l.id === look} className={l.id === look ? 'active' : ''} onClick={() => setLook(l.id)}>
+            <span className="look-ico"><Icon name={l.icon} size={16} /></span>
+            <span>
+              <b>{l.label}</b>
+              <small>{l.hint}</small>
+            </span>
+            {l.id === look && <Icon name="check" size={14} />}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+  const screen = (
+    <>
+      {!allowed && <NoAccess label={ALL.find((n) => n.id === route)?.label ?? route} />}
+      {allowed && route === 'uebersicht' && <Dashboard />}
+      {allowed && route === 'dienstplan' && <Dienstplan />}
+      {allowed && route === 'zeiten' && <Zeiten />}
+      {allowed && route === 'touren' && <Touren />}
+      {allowed && route === 'mitarbeiter' && <Mitarbeiter />}
+      {allowed && route === 'terminal' && <Terminal />}
+      {allowed && route === 'app' && <Heute />}
+      {allowed && route === 'einrichtung' && <Einrichtung />}
+    </>
+  );
+
+  if (look === 'modern') {
+    return (
+      <div className={`shell route-${route}`}>
+        <aside className="sidebar no-print">
+          <div className="sb-brand">
+            <Logo size={26} light />
+          </div>
+          <div className="sb-company">
+            <span className="sb-company-name">{COMPANY.short}</span>
+            <span className="sb-company-site">{COMPANY.site}</span>
+          </div>
+          <nav className="sb-nav" aria-label="Hauptnavigation">
+            {nav.map((g) => (
+              <div key={g.group} className="sb-group">
+                <span className="sb-group-label">{g.group}</span>
+                {g.items.map((n) => (
+                  <a key={n.id} href={`#${n.id}`} className={route === n.id ? 'active' : ''} aria-current={route === n.id ? 'page' : undefined}>
+                    <Icon name={n.icon} size={17} />
+                    <span>{n.label}</span>
+                    {n.tag && <span className="sb-tag">{n.tag}</span>}
+                  </a>
+                ))}
+              </div>
+            ))}
+            {role.id !== 'mitarbeiter' && (
+              <div className="sb-group sb-group-tail">
+                {['Datenschutz', 'Schnittstellen', 'Einstellungen'].map((l) => (
+                  <button key={l} className="sb-disabled" onClick={() => toast(`„${l}“ ist nicht Teil dieses Prototyps`)}>
+                    <Icon name={l === 'Datenschutz' ? 'shield' : l === 'Schnittstellen' ? 'plug' : 'gear'} size={17} />
+                    <span>{l}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </nav>
+          <div className="sb-foot">
+            <span>Prototyp mit Demodaten</span>
+            <button onClick={doReset}>
+              <Icon name="undo" size={14} /> Zurücksetzen
+            </button>
+          </div>
+        </aside>
+
+        <div className="workspace">
+          <header className="topbar no-print">
+            <label className="search">
+              <Icon name="search" size={15} />
+              <input placeholder="Mitarbeiter, Kunde oder Tour suchen" aria-label="Suche" onKeyDown={(e) => e.key === 'Enter' && toast('Suche ist im Prototyp nicht aktiv')} />
+            </label>
+            <span className="tb-date">
+              <Icon name="calendar" size={15} /> Montag, 30.11.2026 · <b>{fmtTime(now)}</b>
+            </span>
+            <button className="look-toggle" onClick={() => setLook('classic')} title="Zur klassischen Desktop-Optik wechseln">
+              <Icon name="window" size={15} />
+              <span>Klassische Optik</span>
+            </button>
+            <div className="role-switch">
+              <button className="tb-user" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-haspopup="menu" title="Rolle wechseln">
+                <Avatar name={role.person} size={28} />
+                <span>
+                  <b>{role.person}</b>
+                  <small>{role.label}</small>
+                </span>
+                <Icon name="chevron" size={14} />
+              </button>
+              {menu && roleMenu}
+            </div>
+          </header>
+          <div className="role-bar no-print">
+            <span className="role-bar-label">
+              <Icon name="users" size={14} /> Ansicht als <b>{role.label}</b>
+            </span>
+            <span className="role-bar-text">
+              <span>Sieht: {role.sees}</span>
+              <span className="muted">Sieht nicht: {role.hidden}</span>
+            </span>
+            <span className="role-bar-pick">
+              {ROLES.map((r) => (
+                <button key={r.id} className={r.id === role.id ? 'active' : ''} onClick={() => switchRole(r.id)}>
+                  {r.label}
+                </button>
+              ))}
+            </span>
+          </div>
+          <main className="content">{screen}</main>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={`shell route-${route}`}>
@@ -103,26 +276,7 @@ export default function App() {
             </span>
             <Icon name="chevron" size={12} />
           </button>
-          {menu && (
-            <>
-              <div className="role-backdrop" onClick={() => setMenu(false)} />
-              <div className="role-menu" role="menu">
-                <p className="role-menu-head">Demo: Ansicht als Rolle</p>
-                {ROLES.map((r) => (
-                  <button key={r.id} role="menuitemradio" aria-checked={r.id === role.id} className={r.id === role.id ? 'active' : ''} onClick={() => switchRole(r.id)}>
-                    <Avatar name={r.person} size={26} />
-                    <span>
-                      <b>{r.label}</b>
-                      <small>
-                        {r.person} · {r.job}
-                      </small>
-                    </span>
-                    {r.id === role.id && <Icon name="check" size={14} />}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
+          {menu && roleMenu}
         </div>
       </header>
 
@@ -169,6 +323,19 @@ export default function App() {
             <span className="rb-label">Ansicht als Rolle (Demo)</span>
           </div>
         )}
+        {tab === 'ansicht' && (
+          <div className="rb-group">
+            <div className="rb-items">
+              {LOOKS.map((l) => (
+                <button key={l.id} className={`rb-btn ${l.id === look ? 'active' : ''}`} onClick={() => setLook(l.id)} title={l.hint}>
+                  <Icon name={l.icon} size={22} />
+                  <span>{l.label}</span>
+                </button>
+              ))}
+            </div>
+            <span className="rb-label">Optik (Demo)</span>
+          </div>
+        )}
         {tab === 'datei' && (
           <>
             <div className="rb-group">
@@ -204,7 +371,11 @@ export default function App() {
         )}
         <div className="rb-spacer" />
         <div className="rb-group rb-right">
-          <div className="rb-items">
+          <div className="rb-items rb-stack">
+            <button className="rb-btn rb-btn-small" onClick={() => setLook('modern')} title="Zur modernen Optik wechseln">
+              <Icon name="card" size={16} />
+              <span>Moderne Optik</span>
+            </button>
             <button className="rb-btn rb-btn-small" onClick={doReset} title="Alle Demodaten auf den Ausgangsstand">
               <Icon name="undo" size={16} />
               <span>Demo zurücksetzen</span>
@@ -264,15 +435,7 @@ export default function App() {
           </nav>
         </aside>
         <main className="content">
-          {!allowed && <NoAccess label={ALL.find((n) => n.id === route)?.label ?? route} />}
-          {allowed && route === 'uebersicht' && <Dashboard />}
-          {allowed && route === 'dienstplan' && <Dienstplan />}
-          {allowed && route === 'zeiten' && <Zeiten />}
-          {allowed && route === 'touren' && <Touren />}
-          {allowed && route === 'mitarbeiter' && <Mitarbeiter />}
-          {allowed && route === 'terminal' && <Terminal />}
-          {allowed && route === 'app' && <Heute />}
-          {allowed && route === 'einrichtung' && <Einrichtung />}
+          {screen}
         </main>
       </div>
 
