@@ -1,23 +1,13 @@
+import { CrewMark } from './brand';
 import { ReactNode, useEffect } from 'react';
 import qrcode from 'qrcode-generator';
 
 export function Logo({ size = 28, light = false }: { size?: number; light?: boolean }) {
   return (
     <span className="logo" style={{ fontSize: size * 0.62 }}>
-      <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
-        <rect width="32" height="32" rx="8" fill={light ? '#fff' : 'var(--brand)'} />
-        <circle cx="11" cy="12" r="4" fill="#7fb6c8" />
-        <circle cx="21" cy="12" r="4" fill={light ? 'var(--brand)' : '#fff'} />
-        <path
-          d="M5 25c1-5 4-7 6-7s5 2 6 7M15 25c1-5 4-7 6-7s5 2 6 7"
-          stroke={light ? 'var(--brand)' : '#fff'}
-          strokeWidth="2.4"
-          fill="none"
-          strokeLinecap="round"
-        />
-      </svg>
+      <CrewMark size={size} onDark={light} />
       <span className="logo-text">
-        Parto <b>Crew</b>
+        parto <b>crew</b>
       </span>
     </span>
   );

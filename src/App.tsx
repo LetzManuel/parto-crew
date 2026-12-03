@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { COMPANY, fmtTime } from './data';
 import { ROLES, useRole } from './role';
 import { useDemo } from './store';
-import { Avatar, Icon, Logo, printPage, toast } from './components/ui';
+import { Avatar, Icon, printPage, toast } from './components/ui';
+import { CrewLockup, CrewMark } from './components/brand';
 import Dashboard from './screens/Dashboard';
 import Dienstplan from './screens/Dienstplan';
 import Zeiten from './screens/Zeiten';
@@ -167,14 +168,35 @@ export default function App() {
   if (look === 'modern') {
     return (
       <div className={`shell route-${route}`}>
+        <header className="appbar no-print">
+          <CrewLockup height={46} onDark />
+          <span className="bar-company" title={COMPANY.site}>
+            {COMPANY.short}
+          </span>
+          <label className="search">
+            <Icon name="search" size={15} />
+            <input placeholder="Mitarbeiter, Kunde oder Tour suchen" aria-label="Suche" onKeyDown={(e) => e.key === 'Enter' && toast('Suche ist im Prototyp nicht aktiv')} />
+          </label>
+          <span className="tb-date">
+            <Icon name="calendar" size={15} /> Mo 30.11.2026 · <b>{fmtTime(now)}</b>
+          </span>
+          <button className="look-toggle" onClick={() => setLook('classic')} title="Zur klassischen Desktop-Optik wechseln">
+            <Icon name="window" size={15} />
+            <span>Klassische Optik</span>
+          </button>
+          <div className="role-switch">
+            <button className="tb-user" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-haspopup="menu" title="Rolle wechseln">
+              <Avatar name={role.person} size={28} />
+              <span>
+                <b>{role.person}</b>
+                <small>{role.label}</small>
+              </span>
+              <Icon name="chevron" size={14} />
+            </button>
+            {menu && roleMenu}
+          </div>
+        </header>
         <aside className="sidebar no-print">
-          <div className="sb-brand">
-            <Logo size={26} light />
-          </div>
-          <div className="sb-company">
-            <span className="sb-company-name">{COMPANY.short}</span>
-            <span className="sb-company-site">{COMPANY.site}</span>
-          </div>
           <nav className="sb-nav" aria-label="Hauptnavigation">
             {nav.map((g) => (
               <div key={g.group} className="sb-group">
@@ -208,30 +230,6 @@ export default function App() {
         </aside>
 
         <div className="workspace">
-          <header className="topbar no-print">
-            <label className="search">
-              <Icon name="search" size={15} />
-              <input placeholder="Mitarbeiter, Kunde oder Tour suchen" aria-label="Suche" onKeyDown={(e) => e.key === 'Enter' && toast('Suche ist im Prototyp nicht aktiv')} />
-            </label>
-            <span className="tb-date">
-              <Icon name="calendar" size={15} /> Montag, 30.11.2026 · <b>{fmtTime(now)}</b>
-            </span>
-            <button className="look-toggle" onClick={() => setLook('classic')} title="Zur klassischen Desktop-Optik wechseln">
-              <Icon name="window" size={15} />
-              <span>Klassische Optik</span>
-            </button>
-            <div className="role-switch">
-              <button className="tb-user" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-haspopup="menu" title="Rolle wechseln">
-                <Avatar name={role.person} size={28} />
-                <span>
-                  <b>{role.person}</b>
-                  <small>{role.label}</small>
-                </span>
-                <Icon name="chevron" size={14} />
-              </button>
-              {menu && roleMenu}
-            </div>
-          </header>
           <div className="role-bar no-print">
             <span className="role-bar-label">
               <Icon name="users" size={14} /> Ansicht als <b>{role.label}</b>
@@ -258,9 +256,12 @@ export default function App() {
     <div className={`shell route-${route}`}>
       <header className="titlebar no-print">
         <span className="tl-app">
-          <Logo size={18} />
+          <CrewMark size={24} onDark />
+          <span className="tl-brand">
+            parto <b>crew</b>
+          </span>
           <span className="tl-title">
-            {current?.label ?? 'Parto Crew'} – {COMPANY.short}
+            {current?.label ?? 'Übersicht'} – {COMPANY.short}
           </span>
         </span>
         <label className="search">
