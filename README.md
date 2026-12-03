@@ -31,10 +31,17 @@ Stack: React 18, TypeScript, Vite. Für Phase 1 wird daraus die Tauri-2-App mit 
 
 Oben rechts (Name) oder in der Leiste unter der Kopfzeile lässt sich die Rolle wechseln. Jede Rolle sieht nur die Seiten und Daten, die sie braucht; ruft sie eine andere Seite auf, erscheint „Kein Zugriff“.
 
+## Für die Präsentation
+
+- **Plan zurücksetzen** im Dienstplan stellt nur den Plan auf den Ausgangsstand, der Rest der Demo bleibt.
+- **Feste Verfügbarkeit** und **Planungsregeln** (immer positiv formuliert: Einarbeitung mit Pate, arbeiten gern zusammen, Teamregel Ersthelfer je Lagerschicht) stehen in der Mitarbeiterakte; Vorschlag und Prüfung berücksichtigen sie.
+- **Unterbesetzung heute**: Die Übersicht meldet die Lücke in der Spätschicht (Demo-Abmeldung um 05:20), „Ersatz anfragen“ fragt freiwillig an, die Zusage kommt aus der Mitarbeiter-App oder per „Zusage simulieren“. „So kommt die Meldung an“ zeigt Handy- und Mail-Vorschau; verschickt wird nichts.
+
 ## Aufbau
 
 - `src/data.ts` – Demodaten (Mitarbeiter, Schichten, Bedarf, Touren, Lageraufgaben)
 - `src/roster.ts` – Dienstplan-Prüfungen (Ruhezeit, Sonntag, 48 Std., Besetzung, Qualifikation, Wünsche) und Vorschlag
 - `src/store.tsx` – gemeinsamer Demo-Zustand und Demo-Uhr (Mo 30.11.2026 ab 05:52)
 - `src/role.tsx` – Demo-Rollen (Teamleitung, Disposition, Personal, Administrator, Mitarbeiter) mit sichtbaren Seiten und Rechten
+- `src/components/CoverAlert.tsx` – Unterbesetzungs-Hinweis, Ersatzanfrage, Mitteilungs-Vorschau
 - `src/screens/` – die Bildschirme der Verwaltung, Terminal, Mitarbeiter-App und Einrichtungs-Assistent

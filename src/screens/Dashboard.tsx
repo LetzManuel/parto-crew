@@ -1,11 +1,14 @@
-import { CURRENT_WEEK, EMPLOYEES, LEAD, MODE_LABEL, PLAN_WEEK, QUAL_EXPIRY, QUAL_LABEL, SHIFTS, TOURS, emp, fmtTime, shiftTime } from '../data';
+import { EMPLOYEES, LEAD, MODE_LABEL, PLAN_WEEK, QUAL_EXPIRY, QUAL_LABEL, SHIFTS, TOURS, emp, fmtTime, shiftTime } from '../data';
 import { useDemo, workStatus } from '../store';
 import { Avatar, Badge, Icon, PageHead, toast } from '../components/ui';
+import CoverAlert from '../components/CoverAlert';
+import { useRole } from '../role';
 
 export default function Dashboard() {
   const demo = useDemo();
+  const { role } = useRole();
   const today = EMPLOYEES.filter((e) => {
-    const c = CURRENT_WEEK[e.id]?.[0];
+    const c = demo.today[e.id];
     return c && c !== 'abw';
   });
   const present = today.filter((e) => workStatus(demo.punches[e.id]) === 'arbeitet' || workStatus(demo.punches[e.id]) === 'pause');
@@ -32,6 +35,8 @@ export default function Dashboard() {
           </a>
         }
       />
+
+      {role.planEdit && <CoverAlert />}
 
       <div className="stats">
         <div className="stat">
@@ -80,7 +85,7 @@ export default function Dashboard() {
             </thead>
             <tbody>
               {today.map((e) => {
-                const code = CURRENT_WEEK[e.id][0] as keyof typeof SHIFTS;
+                const code = demo.today[e.id] as keyof typeof SHIFTS;
                 const p = demo.punches[e.id];
                 const st = workStatus(p);
                 const first = p?.find((x) => x.type === 'kommen');

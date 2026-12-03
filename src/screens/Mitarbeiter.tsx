@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Area, EMPLOYEES, MODE_LABEL, QUAL_EXPIRY, QUAL_LABEL, ROLE, badgeNo, emp } from '../data';
+import { Area, DAY_SHORT, EMPLOYEES, MODE_LABEL, QUAL_EXPIRY, QUAL_LABEL, ROLE, RULE_LABEL, RuleKind, SHIFTS, ShiftCode, badgeNo, emp } from '../data';
+import { availText } from '../roster';
+import { useDemo } from '../store';
 import { Avatar, Badge, Icon, PageHead, toast } from '../components/ui';
 import { useRole } from '../role';
 
@@ -121,6 +123,8 @@ export default function Mitarbeiter() {
             <dt>Benachrichtigung</dt>
             <dd>{e.mode === 'app' ? 'App-Mitteilung' : e.mode === 'vorgesetzt' ? 'über Vorgesetzte und Aushang' : 'Hinweis am Terminal'}</dd>
           </dl>
+          {(role.planEdit || role.privateData) && <AvailBox empId={e.id} />}
+          {role.planEdit && <RuleBox empId={e.id} />}
           {role.privateData ? (
             <div className="private-box">
               <p className="private-head">
@@ -155,6 +159,133 @@ export default function Mitarbeiter() {
           <p className="box-note">Nicht gespeichert: Sozialversicherungs- und Steuernummer, Bankverbindung, Gehalt, Ausweiskopien. Diese bleiben in der Lohnabrechnung.</p>
         </aside>
       </div>
+    </div>
+  );
+}
+
+function AvailBox({ empId }: { empId: string }) {
+  const demo = useDemo();
+  const e = emp(empId);
+  const a = demo.avail[empId];
+  const shifts = (Object.keys(SHIFTS) as ShiftCode[]).filter((c) => SHIFTS[c].area === e.area);
+  const cur = a ?? { days: [0, 1, 2, 3, 4, 5], shifts };
+  const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+  return (
+    <div className="sub-box plan-box">
+      <p className="plan-box-head">
+        <b>Feste Verfügbarkeit</b>
+        <span className="muted small">{a ? availText(a) : 'ohne Einschränkung'}</span>
+      </p>
+      <div className="day-chips" role="group" aria-label="Tage">
+        {DAY_SHORT.map((d, i) => (
+          <button
+            key={d}
+            className={cur.days.includes(i) ? 'on' : ''}
+            aria-pressed={cur.days.includes(i)}
+            onClick={() => {
+              const days = toggle(cur.days, i).sort();
+              if (days.length) demo.setAvail(empId, { ...cur, days });
+            }}
+          >
+            {d}
+          </button>
+        ))}
+        <span className="chip-sep" />
+        {shifts.map((c) => (
+          <button
+            key={c}
+            className={cur.shifts.includes(c) ? 'on' : ''}
+            aria-pressed={cur.shifts.includes(c)}
+            onClick={() => {
+              const next = toggle(cur.shifts, c);
+              if (next.length) demo.setAvail(empId, { ...cur, shifts: next });
+            }}
+          >
+            {SHIFTS[c].label}
+          </button>
+        ))}
+      </div>
+      <p className="small muted">
+        {a ? (
+          <>
+            Der Vorschlag plant nur in diesen Zeiten, der Dienstplan warnt sonst.{' '}
+            <button className="link small" onClick={() => demo.setAvail(empId, null)}>
+              Einschränkung entfernen
+            </button>
+          </>
+        ) : (
+          'Alle Tage und Schichten möglich. Zum Einschränken Tage oder Schichten abwählen, ein Grund wird nicht gespeichert.'
+        )}
+      </p>
+    </div>
+  );
+}
+
+function RuleBox({ empId }: { empId: string }) {
+  const demo = useDemo();
+  const e = emp(empId);
+  const mine = demo.rules.filter((r) => r.a === empId || r.b === empId);
+  const [kind, setKind] = useState<RuleKind>('zusammen');
+  const others = EMPLOYEES.filter((x) => x.area === e.area && x.id !== empId);
+  const [with_, setWith] = useState(others[0]?.id ?? '');
+  const text = (k: RuleKind, a: string, b: string) =>
+    k === 'pate' ? `${emp(a).first} arbeitet in der Einarbeitung zusammen mit Pate ${emp(b).name}` : `${emp(a).first} und ${emp(b).first} arbeiten gern zusammen`;
+  return (
+    <div className="sub-box plan-box">
+      <p className="plan-box-head">
+        <b>Planungsregeln</b>
+        <span className="muted small">nur positiv formuliert</span>
+      </p>
+      {mine.length ? (
+        <ul className="rule-list">
+          {mine.map((r) => (
+            <li key={r.id}>
+              <Icon name={r.kind === 'pate' ? 'users' : 'check'} size={15} />
+              <span>
+                {text(r.kind, r.a, r.b)}
+                <small>
+                  {RULE_LABEL[r.kind]} · bis {r.until} · angelegt von {r.by}
+                </small>
+              </span>
+              <button
+                className="icon-btn"
+                aria-label="Regel entfernen"
+                onClick={() => {
+                  demo.removeRule(r.id);
+                  toast('Regel entfernt und protokolliert');
+                }}
+              >
+                <Icon name="x" size={14} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="small muted">Keine Regeln für {e.first}.</p>
+      )}
+      <div className="rule-add">
+        <select value={kind} onChange={(ev) => setKind(ev.target.value as RuleKind)} aria-label="Art der Regel">
+          <option value="zusammen">arbeitet gern zusammen mit</option>
+          <option value="pate">Einarbeitung mit Pate</option>
+        </select>
+        <select value={with_} onChange={(ev) => setWith(ev.target.value)} aria-label="Kollege">
+          {others.map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.name}
+            </option>
+          ))}
+        </select>
+        <button
+          className="btn btn-sm"
+          onClick={() => {
+            demo.addRule({ kind, a: empId, b: with_, until: kind === 'pate' ? '31.03.2027' : '31.05.2027' });
+            toast('Regel angelegt. Der nächste Vorschlag berücksichtigt sie.');
+          }}
+        >
+          Hinzufügen
+        </button>
+      </div>
+      <p className="small muted">Sichtbar für Planende und die Person selbst. Läuft automatisch ab, jede Änderung wird protokolliert.</p>
     </div>
   );
 }

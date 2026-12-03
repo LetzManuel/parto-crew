@@ -28,8 +28,8 @@ function Row({ label, date, code, today, short }: { label: string; date: Date; c
 
 /** One person's own roster: this week and, once published, next week. */
 export default function MyWeek({ empId }: { empId: string }) {
-  const { plan, published, shortNotice } = useDemo();
-  const cur = CURRENT_WEEK[empId] ?? [];
+  const { plan, published, shortNotice, today } = useDemo();
+  const cur = [today[empId] ?? null, ...(CURRENT_WEEK[empId] ?? []).slice(1)];
   return (
     <div className="my-week">
       <h4>Diese Woche · KW 49</h4>
