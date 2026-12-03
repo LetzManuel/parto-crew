@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Area, EMPLOYEES, MODE_LABEL, QUAL_EXPIRY, QUAL_LABEL, ROLE, badgeNo, emp } from '../data';
 import { Avatar, Badge, Icon, PageHead, toast } from '../components/ui';
+import { useRole } from '../role';
 
 type Filter = 'alle' | Area;
 
 export default function Mitarbeiter() {
+  const { role } = useRole();
   const [filter, setFilter] = useState<Filter>('alle');
   const [sel, setSel] = useState('josef');
   const list = EMPLOYEES.filter((e) => filter === 'alle' || e.area === filter);
@@ -119,13 +121,29 @@ export default function Mitarbeiter() {
             <dt>Benachrichtigung</dt>
             <dd>{e.mode === 'app' ? 'App-Mitteilung' : e.mode === 'vorgesetzt' ? 'über Vorgesetzte und Aushang' : 'Hinweis am Terminal'}</dd>
           </dl>
-          <div className="locked">
-            <Icon name="shield" size={16} />
-            <span>
-              <b>Private Angaben</b>
-              <small>Adresse, Notfallkontakt, Geburtsdatum sieht nur die Rolle Personal und die Person selbst. Jeder Zugriff wird protokolliert.</small>
-            </span>
-          </div>
+          {role.privateData ? (
+            <div className="private-box">
+              <p className="private-head">
+                <Icon name="shield" size={15} /> Private Angaben · Zugriff von {role.person} wurde protokolliert
+              </p>
+              <dl className="kv">
+                <dt>Anschrift</dt>
+                <dd>Musterweg {(e.name.length % 9) + 1}, 85999 Musterfing</dd>
+                <dt>Notfallkontakt</dt>
+                <dd>hinterlegt (Demo)</dd>
+                <dt>Geburtsdatum</dt>
+                <dd>01.0{(e.name.length % 9) + 1}.19{70 + (e.name.length % 25)}</dd>
+              </dl>
+            </div>
+          ) : (
+            <div className="locked">
+              <Icon name="shield" size={16} />
+              <span>
+                <b>Private Angaben</b>
+                <small>Adresse, Notfallkontakt, Geburtsdatum sieht nur die Rolle Personal und die Person selbst. Jeder Zugriff wird protokolliert.</small>
+              </span>
+            </div>
+          )}
           <div className="detail-actions">
             <button className="btn btn-sm" onClick={() => toast('Neue Ausweiskarte am Lesegerät vorhalten (Demo)')}>
               Ausweiskarte zuordnen

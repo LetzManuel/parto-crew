@@ -1,6 +1,6 @@
 # Parto Crew – klickbarer Prototyp
 
-Erster klickbarer Prototyp von **Parto Crew** mit Demodaten (Demo-Unternehmen „Musterhandel Nord GmbH“, alle Personen und Kunden erfunden). Kein Backend, nichts wird gespeichert; ein Neuladen setzt die Demo zurück.
+Erster klickbarer Prototyp von **Parto Crew** mit Demodaten (Demo-Unternehmen „Musterbräu Getränkegroßhandel GmbH“, ein Getränkegroßhändler in Oberbayern, alle Personen und Kunden erfunden). Kein Backend, nichts wird gespeichert; ein Neuladen setzt die Demo zurück.
 
 Grundlage ist das Konzept mit den Entscheidungen C1–C18 jeweils in Option A (Vorschlag statt Automatik, Warnen statt Sperren, keine Biometrie, Ortung Stufe 0, nur Exporte).
 
@@ -27,9 +27,14 @@ npm run build:single # eine einzige HTML-Datei nach dist-single/ (zum Weitergebe
 
 Stack: React 18, TypeScript, Vite. Für Phase 1 wird daraus die Tauri-2-App mit SQLite, Outbox-Sync und Supabase (siehe Konzept, Abschnitt Technik).
 
+## Rollen testen
+
+Oben rechts (Name) oder in der Leiste unter der Kopfzeile lässt sich die Rolle wechseln. Jede Rolle sieht nur die Seiten und Daten, die sie braucht; ruft sie eine andere Seite auf, erscheint „Kein Zugriff“.
+
 ## Aufbau
 
 - `src/data.ts` – Demodaten (Mitarbeiter, Schichten, Bedarf, Touren, Lageraufgaben)
 - `src/roster.ts` – Dienstplan-Prüfungen (Ruhezeit, Sonntag, 48 Std., Besetzung, Qualifikation, Wünsche) und Vorschlag
-- `src/store.tsx` – gemeinsamer Demo-Zustand und Demo-Uhr (Mo 30.11.2026 ab 06:52)
-- `src/screens/` – die fünf Bildschirme
+- `src/store.tsx` – gemeinsamer Demo-Zustand und Demo-Uhr (Mo 30.11.2026 ab 05:52)
+- `src/role.tsx` – Demo-Rollen (Teamleitung, Disposition, Personal, Administrator, Mitarbeiter) mit sichtbaren Seiten und Rechten
+- `src/screens/` – die Bildschirme der Verwaltung, Terminal, Mitarbeiter-App und Einrichtungs-Assistent

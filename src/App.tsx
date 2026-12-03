@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { COMPANY, LEAD, fmtTime } from './data';
+import { COMPANY, fmtTime } from './data';
+import { ROLES, useRole } from './role';
 import { useDemo } from './store';
 import { Avatar, Icon, Logo, toast } from './components/ui';
 import Dashboard from './screens/Dashboard';
@@ -51,6 +52,17 @@ function readRoute(): Route {
 export default function App() {
   const [route, setRoute] = useState<Route>(readRoute);
   const { now, reset } = useDemo();
+  const { role, setRole } = useRole();
+  const [menu, setMenu] = useState(false);
+  const nav = NAV.map((g) => ({ ...g, items: g.items.filter((n) => role.routes.includes(n.id)) })).filter((g) => g.items.length);
+  const allowed = role.routes.includes(route);
+  const switchRole = (id: (typeof ROLES)[number]['id']) => {
+    const next = ROLES.find((r) => r.id === id)!;
+    setRole(id);
+    setMenu(false);
+    window.location.hash = next.start;
+    toast(`Ansicht als ${next.label}: ${next.person}`);
+  };
 
   useEffect(() => {
     const h = () => {
@@ -72,7 +84,7 @@ export default function App() {
           <span className="sb-company-site">{COMPANY.site}</span>
         </div>
         <nav className="sb-nav" aria-label="Hauptnavigation">
-          {NAV.map((g) => (
+          {nav.map((g) => (
             <div key={g.group} className="sb-group">
               <span className="sb-group-label">{g.group}</span>
               {g.items.map((n) => (
@@ -84,14 +96,14 @@ export default function App() {
               ))}
             </div>
           ))}
-          <div className="sb-group sb-group-tail">
+          {role.id !== 'mitarbeiter' && <div className="sb-group sb-group-tail">
             {['Datenschutz', 'Schnittstellen', 'Einstellungen'].map((l) => (
               <button key={l} className="sb-disabled" onClick={() => toast(`„${l}“ ist nicht Teil dieses Prototyps`)}>
                 <Icon name={l === 'Datenschutz' ? 'shield' : l === 'Schnittstellen' ? 'plug' : 'gear'} size={17} />
                 <span>{l}</span>
               </button>
             ))}
-          </div>
+          </div>}
         </nav>
         <div className="sb-foot">
           <span>Prototyp mit Demodaten</span>
@@ -115,24 +127,82 @@ export default function App() {
           <span className="tb-date">
             <Icon name="calendar" size={15} /> Montag, 30.11.2026 · <b>{fmtTime(now)}</b>
           </span>
-          <span className="tb-user">
-            <Avatar name={LEAD.name} size={28} />
-            <span>
-              <b>{LEAD.name}</b>
-              <small>Teamleitung</small>
-            </span>
-          </span>
+          <div className="role-switch">
+            <button className="tb-user" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-haspopup="menu" title="Rolle wechseln">
+              <Avatar name={role.person} size={28} />
+              <span>
+                <b>{role.person}</b>
+                <small>{role.label}</small>
+              </span>
+              <Icon name="chevron" size={14} />
+            </button>
+            {menu && (
+              <>
+                <div className="role-backdrop" onClick={() => setMenu(false)} />
+                <div className="role-menu" role="menu">
+                  <p className="role-menu-head">Demo: Ansicht als Rolle</p>
+                  {ROLES.map((r) => (
+                    <button key={r.id} role="menuitemradio" aria-checked={r.id === role.id} className={r.id === role.id ? 'active' : ''} onClick={() => switchRole(r.id)}>
+                      <Avatar name={r.person} size={28} />
+                      <span>
+                        <b>{r.label}</b>
+                        <small>
+                          {r.person} · {r.job}
+                        </small>
+                      </span>
+                      {r.id === role.id && <Icon name="check" size={15} />}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
         </header>
+        <div className="role-bar no-print">
+          <span className="role-bar-label">
+            <Icon name="users" size={14} /> Ansicht als <b>{role.label}</b>
+          </span>
+          <span className="role-bar-text">
+            <span>Sieht: {role.sees}</span>
+            <span className="muted">Sieht nicht: {role.hidden}</span>
+          </span>
+          <span className="role-bar-pick">
+            {ROLES.map((r) => (
+              <button key={r.id} className={r.id === role.id ? 'active' : ''} onClick={() => switchRole(r.id)}>
+                {r.label}
+              </button>
+            ))}
+          </span>
+        </div>
         <main className="content">
-          {route === 'uebersicht' && <Dashboard />}
-          {route === 'dienstplan' && <Dienstplan />}
-          {route === 'zeiten' && <Zeiten />}
-          {route === 'touren' && <Touren />}
-          {route === 'mitarbeiter' && <Mitarbeiter />}
-          {route === 'terminal' && <Terminal />}
-          {route === 'app' && <Heute />}
-          {route === 'einrichtung' && <Einrichtung />}
+          {!allowed && <NoAccess label={ALL.find((n) => n.id === route)?.label ?? route} />}
+          {allowed && route === 'uebersicht' && <Dashboard />}
+          {allowed && route === 'dienstplan' && <Dienstplan />}
+          {allowed && route === 'zeiten' && <Zeiten />}
+          {allowed && route === 'touren' && <Touren />}
+          {allowed && route === 'mitarbeiter' && <Mitarbeiter />}
+          {allowed && route === 'terminal' && <Terminal />}
+          {allowed && route === 'app' && <Heute />}
+          {allowed && route === 'einrichtung' && <Einrichtung />}
         </main>
+      </div>
+    </div>
+  );
+}
+
+function NoAccess({ label }: { label: string }) {
+  const { role } = useRole();
+  return (
+    <div className="page">
+      <div className="no-access">
+        <Icon name="shield" size={28} />
+        <h1>Kein Zugriff auf „{label}“</h1>
+        <p>
+          Die Rolle <b>{role.label}</b> braucht diese Daten für ihre Arbeit nicht. Deshalb ist die Seite nicht freigegeben. Rechte vergibt der Administrator unter Einrichtung › Rollen.
+        </p>
+        <a className="btn" href={`#${role.start}`}>
+          Zur Startseite der Rolle
+        </a>
       </div>
     </div>
   );

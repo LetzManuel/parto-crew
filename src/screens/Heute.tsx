@@ -18,7 +18,7 @@ export default function Heute() {
         <p className="eyebrow">Geräte · Add-on</p>
         <h1>Mitarbeiter-App „Heute“</h1>
         <p className="muted">
-          Optionale Ergänzung für Mitarbeiter mit Firmenhandy oder eigenem Gerät. Gesteuert wird alles in der Verwaltung; wer kein Handy nutzt,
+          Optionale Ergänzung für Mitarbeiter mit Diensthandy oder eigenem Gerät. Gesteuert wird alles in der Verwaltung; wer kein Handy nutzt,
           arbeitet mit Terminal, Papier oder über die Vorgesetzte. Die App zeigt nur den eigenen Tag und liest nichts außerhalb der App.
         </p>
         <div className="persona-pick">

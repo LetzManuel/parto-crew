@@ -49,7 +49,7 @@ export interface Employee {
 }
 
 export const MODE_LABEL: Record<WorkMode, string> = {
-  app: 'Eigenes Gerät / Firmenhandy',
+  app: 'Eigenes Gerät / Diensthandy',
   terminal: 'Terminal am Standort',
   papier: 'Papier + Terminal',
   vorgesetzt: 'Erfassung durch Vorgesetzte',
