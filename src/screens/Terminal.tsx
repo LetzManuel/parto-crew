@@ -113,7 +113,7 @@ export default function Terminal() {
               <Icon name="shield" size={14} /> Keine Biometrie · keine Ortung
             </span>
             <span className="t-pc">
-              Parto <b>Crew</b>
+              Parto <b>Plan</b>
             </span>
           </div>
         </div>

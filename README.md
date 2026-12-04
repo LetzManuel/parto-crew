@@ -1,6 +1,6 @@
-# Parto Crew – klickbarer Prototyp
+# Parto Plan – klickbarer Prototyp
 
-Erster klickbarer Prototyp von **Parto Crew** mit Demodaten (Demo-Unternehmen „Musterbräu Getränkegroßhandel GmbH“, ein Getränkegroßhändler in Oberbayern, alle Personen und Kunden erfunden). Kein Backend, nichts wird gespeichert; ein Neuladen setzt die Demo zurück.
+Erster klickbarer Prototyp von **Parto Plan** mit Demodaten (Demo-Unternehmen „Musterbräu Getränkegroßhandel GmbH“, ein Getränkegroßhändler in Oberbayern, alle Personen und Kunden erfunden). Kein Backend, nichts wird gespeichert; ein Neuladen setzt die Demo zurück.
 
 Grundlage ist das Konzept mit den Entscheidungen C1–C18 jeweils in Option A (Vorschlag statt Automatik, Warnen statt Sperren, keine Biometrie, Ortung Stufe 0, nur Exporte).
 

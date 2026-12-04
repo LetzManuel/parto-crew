@@ -1,11 +1,11 @@
-/* Parto Crew prototype.
+/* Parto Plan prototype.
    Layout: desktop administration first. Fixed dark sidebar, slim top bar,
    dense tables in white boxes on a cool grey ground. Device previews
    (terminal, employee app) are secondary pages.
    Single light theme by choice: the product, the device mock-ups and the
    paper sheet must look the same for every viewer. */
 :root {
-  --crew: #d9823b;
+  --plan: #d9823b;
   --ink: #1b2429;
   --muted: #5f6b73;
   --faint: #8a959c;
@@ -786,7 +786,7 @@ html.look-classic .shell { display: grid; grid-template-columns: minmax(0, 1fr);
 html.look-classic .sidebar { display: none; }
 html.look-classic .titlebar { display: flex; align-items: center; gap: 12px; padding: 5px 12px; background: var(--brand); color: #fff; min-height: 38px; }
 html.look-classic .tl-brand { font-family: 'Roboto Slab', Rockwell, Georgia, serif; font-size: 1rem; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; padding-right: 10px; border-right: 1px solid rgba(255, 255, 255, 0.25); }
-html.look-classic .tl-brand b { color: var(--crew); font-weight: 600; }
+html.look-classic .tl-brand b { color: var(--plan); font-weight: 600; }
 html.look-classic .titlebar .tb-user .avatar { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4); }
 html.look-classic .tl-app { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
 html.look-classic .tl-title { font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -802,7 +802,7 @@ html.look-classic .role-menu button { border-radius: 2px; }
 html.look-classic .menubar { display: flex; gap: 2px; padding: 0 8px; background: var(--chrome); border-bottom: 0; }
 html.look-classic .menubar button { border: 0; background: none; padding: 6px 12px 5px; font-size: 0.85rem; color: var(--ink); border-bottom: 2px solid transparent; }
 html.look-classic .menubar button:hover { background: #e8e6e4; }
-html.look-classic .menubar button.active { color: var(--brand); border-bottom-color: var(--crew); font-weight: 600; }
+html.look-classic .menubar button.active { color: var(--brand); border-bottom-color: var(--plan); font-weight: 600; }
 
 html.look-classic .ribbon { display: flex; align-items: stretch; gap: 0; background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line-strong); padding: 4px 6px 0; min-height: 86px; overflow-x: auto; }
 html.look-classic .rb-group { display: flex; flex-direction: column; align-items: center; padding: 0 8px; border-right: 1px solid var(--line); flex: none; }
@@ -835,7 +835,7 @@ html.look-classic .fd-static { cursor: default; }
 html.look-classic .fd-tree a, html.look-classic .fd-tree .sb-disabled { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 28px; font-size: 0.82rem; color: var(--ink); text-decoration: none; border: 0; border-left: 3px solid transparent; background: none; width: 100%; text-align: left; border-radius: 0; }
 html.look-classic .fd-tree a svg { color: var(--muted); }
 html.look-classic .fd-tree a:hover { background: #f3f2f1; }
-html.look-classic .fd-tree a.active { background: var(--brand-soft); border-left-color: var(--crew); font-weight: 600; }
+html.look-classic .fd-tree a.active { background: var(--brand-soft); border-left-color: var(--plan); font-weight: 600; }
 html.look-classic .fd-tree a.active svg { color: var(--brand); }
 html.look-classic .fd-tree .sb-disabled { color: var(--faint); }
 html.look-classic .fd-tree .sb-tag { margin-left: auto; font-size: 0.64rem; border: 1px solid var(--line-strong); color: var(--muted); padding: 0 4px; border-radius: 2px; }
@@ -912,7 +912,7 @@ html.look-classic .rb-stack { flex-direction: column; gap: 0; }
 /* =====================================================================
    Modern look in the Parto Professional line (as Parto Projects): navy
    app bar with the logo across the width, light menu on the left, Inter,
-   4px corners, soft shadows. Navy is the main colour, the Crew accent
+   4px corners, soft shadows. Navy is the main colour, the Plan accent
    only marks the active place.
    ===================================================================== */
 html.look-modern {
@@ -934,7 +934,7 @@ html.look-modern h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02
 html.look-modern h2, html.look-modern h3 { color: var(--brand); }
 html.look-modern .shell { grid-template-columns: 236px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
 html.look-modern .appbar { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 0 18px; background: var(--brand); color: rgba(255, 255, 255, 0.86); border-bottom: 1px solid rgba(0, 0, 0, 0.2); }
-html.look-modern .appbar .crew-lockup { flex: none; display: block; }
+html.look-modern .appbar .plan-lockup { flex: none; display: block; }
 html.look-modern .bar-company { border: 1px solid rgba(255, 255, 255, 0.18); padding: 4px 10px; border-radius: 3px; color: #fff; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
 html.look-modern .appbar .search { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.16); color: rgba(255, 255, 255, 0.6); border-radius: 3px; flex: 0 1 340px; }
 html.look-modern .appbar .search input { color: #fff; }
@@ -953,8 +953,8 @@ html.look-modern .sb-group-label { color: #6a7588; }
 html.look-modern .sb-nav a, html.look-modern .sb-disabled { color: #3a4658; border-radius: 3px; position: relative; font-size: 0.85rem; }
 html.look-modern .sb-nav a:hover { background: #eef1f5; color: var(--ink); }
 html.look-modern .sb-nav a.active { background: var(--surface); color: var(--brand); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); }
-html.look-modern .sb-nav a.active svg { color: var(--crew); }
-html.look-modern .sb-nav a.active::before { content: ''; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--crew); }
+html.look-modern .sb-nav a.active svg { color: var(--plan); }
+html.look-modern .sb-nav a.active::before { content: ''; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--plan); }
 html.look-modern .sb-disabled { color: #9aa3b2; }
 html.look-modern .sb-tag { border-color: var(--line-strong); color: #6a7588; }
 html.look-modern .sb-foot { border-top: 1px solid var(--line); color: #6a7588; }
@@ -974,7 +974,7 @@ html.look-modern .avatar { border-radius: 50%; }
 @media (max-width: 860px) {
   html.look-modern .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
   html.look-modern .appbar { min-height: 50px; padding: 0 12px; gap: 8px; }
-  html.look-modern .appbar .crew-lockup { height: 32px; }
+  html.look-modern .appbar .plan-lockup { height: 32px; }
   html.look-modern .appbar .search { display: none; }
   html.look-modern .appbar .role-switch { margin-left: auto; }
   html.look-modern .sidebar { padding: 0; border-right: 0; border-bottom: 1px solid var(--line); }
@@ -982,4 +982,4 @@ html.look-modern .avatar { border-radius: 50%; }
 }
 /* Inline brand (print headers, tour sheet, mails): slab lettering as in the Parto logo files */
 .logo-text { font-family: 'Roboto Slab', Rockwell, Georgia, serif; font-weight: 600; letter-spacing: 0.01em; color: #162945; }
-.logo-text b { font-weight: 600; color: var(--crew); }
+.logo-text b { font-weight: 600; color: var(--plan); }

@@ -7,7 +7,7 @@ import { COMPANY, CURRENT_WEEK, DEMAND, EMPLOYEES, Employee, LEAD, SHIFTS, Shift
 import { areaShift, availText, isAvailable, restHours } from '../roster';
 import { useDemo } from '../store';
 import { Avatar, Badge, Icon, Sheet, toast } from './ui';
-import { CrewMark } from './brand';
+import { PlanMark } from './brand';
 
 /** Stand-in for the team lead when she is away (every alert has a substitute role). */
 const DEPUTY = 'Florian Brandl (Vorarbeiter Lager)';
@@ -262,7 +262,7 @@ function NotifySheet({ gap, onClose }: { gap: Gap; onClose: () => void }) {
           <span className="lock-time">{fmtTime(now)}</span>
           <div className="push">
             <span className="push-app">
-              <CrewMark size={15} tile /> Parto Crew · jetzt
+              <PlanMark size={15} tile /> Parto Plan · jetzt
             </span>
             <b>{title}</b>
             <span>{line}. Tippen, um Ersatz anzufragen.</span>
@@ -271,7 +271,7 @@ function NotifySheet({ gap, onClose }: { gap: Gap; onClose: () => void }) {
         <div className="mail-mock">
           <dl>
             <dt>Von</dt>
-            <dd>Parto Crew (Benachrichtigung)</dd>
+            <dd>Parto Plan (Benachrichtigung)</dd>
             <dt>An</dt>
             <dd>{LEAD.name}</dd>
             <dt>Betreff</dt>
@@ -286,7 +286,7 @@ function NotifySheet({ gap, onClose }: { gap: Gap; onClose: () => void }) {
               {gap.stapler && `, davon ${gap.stapler.have} von ${gap.stapler.need} mit Staplerschein`}.
             </p>
             {gap.reasons.length > 0 && <p className="muted">{gap.reasons[0].replace(/ Ein Grund wird nicht angezeigt\.$/, '')}</p>}
-            <span className="btn btn-primary btn-sm">In Parto Crew öffnen</span>
+            <span className="btn btn-primary btn-sm">In Parto Plan öffnen</span>
             <p className="muted small">
               {COMPANY.name} · Diese Meldung geht an die Teamleitung und bei Abwesenheit an die Vertretung. Einstellungen unter Profil › Benachrichtigungen.
             </p>

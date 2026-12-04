@@ -1,4 +1,4 @@
-# Builds the clickable prototype and publishes it to GitHub Pages (crew.parto.at).
+# Builds the clickable prototype and publishes it to GitHub Pages (plan.parto.at).
 name: Deploy prototype to GitHub Pages
 
 on:
