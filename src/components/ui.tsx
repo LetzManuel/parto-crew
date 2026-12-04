@@ -1,13 +1,13 @@
-import { CrewMark } from './brand';
+import { PlanMark } from './brand';
 import { ReactNode, useEffect } from 'react';
 import qrcode from 'qrcode-generator';
 
 export function Logo({ size = 28, light = false }: { size?: number; light?: boolean }) {
   return (
     <span className="logo" style={{ fontSize: size * 0.62 }}>
-      <CrewMark size={size} onDark={light} />
+      <PlanMark size={size} onDark={light} />
       <span className="logo-text">
-        parto <b>crew</b>
+        parto <b>plan</b>
       </span>
     </span>
   );

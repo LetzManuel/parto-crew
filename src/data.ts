@@ -323,7 +323,7 @@ export const QUAL_EXPIRY: Record<string, Partial<Record<Qualification, string>>>
   daniel: { fs_ce: '11/2030' },
 };
 
-/** Role in Parto Crew (permission bundle), independent of the job title. */
+/** Role in Parto Plan (permission bundle), independent of the job title. */
 export const ROLE: Record<string, string> = { jonas: 'Mitarbeiter', florian: 'Mitarbeiter + Vorarbeiter Lager' };
 
 /** Badge numbers for the terminal (masked in the UI). */

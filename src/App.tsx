@@ -3,7 +3,7 @@ import { COMPANY, fmtTime } from './data';
 import { ROLES, useRole } from './role';
 import { useDemo } from './store';
 import { Avatar, Icon, printPage, toast } from './components/ui';
-import { CrewLockup, CrewMark } from './components/brand';
+import { PlanLockup, PlanMark } from './components/brand';
 import Dashboard from './screens/Dashboard';
 import Dienstplan from './screens/Dienstplan';
 import Zeiten from './screens/Zeiten';
@@ -57,7 +57,7 @@ const LOOKS: { id: Look; label: string; hint: string; icon: string }[] = [
   { id: 'modern', label: 'Modern', hint: 'Seitenleiste und Karten', icon: 'card' },
 ];
 
-const LOOK_KEY = 'parto-crew-look';
+const LOOK_KEY = 'parto-plan-look';
 
 // Presentation switch between the classic desktop look (default) and the
 // earlier modern look. Only the shell and styles change; demo data stays.
@@ -169,7 +169,7 @@ export default function App() {
     return (
       <div className={`shell route-${route}`}>
         <header className="appbar no-print">
-          <CrewLockup height={46} onDark />
+          <PlanLockup height={46} onDark />
           <span className="bar-company" title={COMPANY.site}>
             {COMPANY.short}
           </span>
@@ -256,9 +256,9 @@ export default function App() {
     <div className={`shell route-${route}`}>
       <header className="titlebar no-print">
         <span className="tl-app">
-          <CrewMark size={24} onDark />
+          <PlanMark size={24} onDark />
           <span className="tl-brand">
-            parto <b>crew</b>
+            parto <b>plan</b>
           </span>
           <span className="tl-title">
             {current?.label ?? 'Übersicht'} – {COMPANY.short}
@@ -362,7 +362,7 @@ export default function App() {
         {tab === 'hilfe' && (
           <div className="rb-group">
             <div className="rb-items">
-              <button className="rb-btn" onClick={() => toast('Parto Crew · Prototyp mit Demodaten · Stand Dezember 2026')}>
+              <button className="rb-btn" onClick={() => toast('Parto Plan · Prototyp mit Demodaten · Stand Dezember 2026')}>
                 <Icon name="info" size={22} />
                 <span>Info</span>
               </button>

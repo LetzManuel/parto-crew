@@ -267,7 +267,7 @@ export default function Einrichtung() {
                 Schicht hinzufügen
               </button>
               <Explain>
-                Aus Schichten und Mindestbesetzung entsteht der Bedarf, aus dem Parto Crew den Dienstplan vorschlägt. Die Pausen werden gegen das Arbeitszeitgesetz
+                Aus Schichten und Mindestbesetzung entsteht der Bedarf, aus dem Parto Plan den Dienstplan vorschlägt. Die Pausen werden gegen das Arbeitszeitgesetz
                 geprüft. Schichtmodelle sind nach § 87 Abs. 1 Nr. 2 BetrVG mitbestimmt; jede Änderung steht im Einstellungs-Verlauf.
               </Explain>
             </>
